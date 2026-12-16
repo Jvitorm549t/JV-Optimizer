@@ -1,11 +1,11 @@
 # ==============================================================================
-# JV OPTIMIZER [DEV3] - ARQUIVO PRINCIPAL MODULAR (run.ps1)
+# JV OPTIMIZER [DEV3.5] - ARQUIVO PRINCIPAL MODULAR (run.ps1)
 # ==============================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Clear-Host
 
-$versaoAtual = "DEV3"
+$versaoAtual = "DEV3.5"
 $repoBaseUrl = "https://raw.githubusercontent.com/Jvitorm549t/JV-Optimizer/refs/heads/main"
 
 # 1. LOGO ASCII "JV" NO TERMINAL
