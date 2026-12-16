@@ -122,12 +122,14 @@ function Carregar-DadosAbaInfo {
     $modoBios = if ($env:firmware_type -eq "UEFI") { "UEFI" } else { if ($pt) { "Legado (Legacy / MBR)" } else { "Legacy (MBR)" } }
     $biosStr = "$($bios.Manufacturer) $($bios.SMBIOSBIOSVersion) [$modoBios]"
 
-    $sbStatus = try {
-        if (Confirm-SecureBootUEFI) { if ($pt) { "Habilitado" } else { "Enabled" } } else { if ($pt) { "Desabilitado" } else { "Disabled" } }
-    } catch { if ($pt) { "Nao Suportado (Legado)" } else { "Unsupported (Legacy)" } }
+    `    $sbReg = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State" -Name "UEFISecureBootEnabled" -ErrorAction SilentlyContinue).UEFISecureBootEnabled
+    $sbStatus = if ($sbReg -eq 1) { if ($pt) { "Habilitado" } else { "Enabled" } } elseif ($sbReg -eq 0) { if ($pt) { "Desabilitado" } else { "Disabled" } } else { if ($pt) { "Nao Suportado (Legado)" } else { "Unsupported (Legacy)" } }
 
-    $tpm = Get-Tpm -ErrorAction SilentlyContinue
-    $tpmStatus = if ($tpm -and $tpm.TpmPresent -and $tpm.TpmReady) { if ($pt) { "Habilitado e Ativo" } else { "Enabled & Ready" } } else { if ($pt) { "Desabilitado / Ausente" } else { "Disabled / Missing" } }
+    $tpmWmi = Get-CimInstance -Namespace "root\cimv2\security\microsofttpm" -ClassName "Win32_Tpm" -ErrorAction SilentlyContinue
+    $tpmStatus = if ($tpmWmi -and $tpmWmi.IsEnabled_InitialValue -and $tpmWmi.IsActivated_InitialValue) {
+        $verTpm = ($tpmWmi.SpecVersion -split ",")[0]
+        if ($pt) { "Habilitado e Ativo (TPM $verTpm)" } else { "Enabled & Active (TPM $verTpm)" }
+    } else { if ($pt) { "Desabilitado / Ausente" } else { "Disabled / Missing" } }
 
     $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
     $virtStatus = if ($cpu.VirtualizationFirmwareEnabled) { if ($pt) { "Habilitada (VT-x / AMD-V)" } else { "Enabled (VT-x / AMD-V)" } } else { if ($pt) { "Desabilitada na BIOS" } else { "Disabled in BIOS" } }
@@ -148,14 +150,14 @@ function Carregar-DadosAbaInfo {
     $uptime = (Get-Date) - $os.LastBootUpTime
     $uptimeStr = "$($uptime.Days)d $($uptime.Hours)h $($uptime.Minutes)m"
 
-    Add-LinhaInfo $panelSistema $(if ($pt) {"Tipo de Maquina:"} else {"Machine Type:"}) $tipoMaquina "#74C0FC"
-    Add-LinhaInfo $panelSistema "Windows:" $winStr
-    Add-LinhaInfo $panelSistema "BIOS:" $biosStr
-    Add-LinhaInfo $panelSistema "Secure Boot:" $sbStatus
-    Add-LinhaInfo $panelSistema "TPM:" $tpmStatus
-    Add-LinhaInfo $panelSistema $(if ($pt) {"Virtualizacao:"} else {"Virtualization:"}) $virtStatus
-    Add-LinhaInfo $panelSistema $(if ($pt) {"Saude da Bateria:"} else {"Battery Health:"}) $batStr
-    Add-LinhaInfo $panelSistema $(if ($pt) {"Tempo Ligado:"} else {"System Uptime:"}) $uptimeStr
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Tipo de Maquina:"} else {"Machine Type:"}) $tipoMaquina "#74C0FC" $(if ($pt) {"Identifica se e Desktop ou Notebook para ajustar o semaforo Laranja."} else {"Identifies Desktop vs Laptop to adjust Orange warnings."})
+    Add-LinhaInfo $panelSistema "Windows:" $winStr "#F1F5F9" $(if ($pt) {"Edicao, versao, compilacao e arquitetura (x64, ARM64 ou x86)."} else {"Edition, version, build and CPU architecture."})
+    Add-LinhaInfo $panelSistema "BIOS:" $biosStr "#F1F5F9" $(if ($pt) {"UEFI e o padrao moderno necessario para Secure Boot e Windows 11."} else {"UEFI is the modern firmware standard required for Secure Boot."})
+    Add-LinhaInfo $panelSistema "Secure Boot:" $sbStatus $(if ($sbReg -eq 1) {"#4ADE80"} else {"#FACC15"}) $(if ($pt) {"Protege a inicializacao contra malware e e exigido por jogos competitivos."} else {"Protects boot process and is required by competitive anti-cheats."})
+    Add-LinhaInfo $panelSistema "TPM:" $tpmStatus $(if ($tpmStatus -match "Habilitado|Enabled") {"#4ADE80"} else {"#FACC15"}) $(if ($pt) {"Chip de seguranca exigido oficialmente pelo Windows 11."} else {"Hardware security module officially required by Windows 11."})
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Virtualizacao:"} else {"Virtualization:"}) $virtStatus $(if ($cpu.VirtualizationFirmwareEnabled) {"#4ADE80"} else {"#F87171"}) $(if ($pt) {"Essencial para emuladores Android rodarem sem travamentos."} else {"Essential for Android emulators to run smoothly without lag."})
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Saude da Bateria:"} else {"Battery Health:"}) $batStr "#F1F5F9" $(if ($pt) {"Compara a capacidade atual com a capacidade original de fabrica."} else {"Compares current full charge capacity against original design capacity."})
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Tempo Ligado:"} else {"System Uptime:"}) $uptimeStr "#F1F5F9" $(if ($pt) {"Se passar de muitos dias, reinicie o PC para limpar a memoria."} else {"If uptime is several days high, reboot to clear system memory."})
 
     $gpu = Get-CimInstance Win32_VideoController | Select-Object -First 1
     $vramBytes = (Get-ItemProperty "HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" -Name "HardwareInformation.qwMemorySize" -ErrorAction SilentlyContinue)."HardwareInformation.qwMemorySize"
@@ -190,13 +192,14 @@ function Carregar-DadosAbaInfo {
     $ip  = (Get-NetIPAddress -InterfaceIndex $net.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).IPAddress
     $netStr = if ($net) { "$($net.Name) ($($net.LinkSpeed)) — IP: $ip" } else { if ($pt) {"Desconectado"} else {"Disconnected"} }
 
-    Add-LinhaInfo $panelHardware $(if ($pt) {"Processador:"} else {"Processor:"}) "$($cpu.Name) ($($cpu.NumberOfCores)C / $($cpu.NumberOfLogicalProcessors)T)"
-    Add-LinhaInfo $panelHardware $(if ($pt) {"Placa de Video:"} else {"Graphics Card:"}) "$($gpu.Name) ($vramGB)"
-    Add-LinhaInfo $panelHardware $(if ($pt) {"Memoria RAM:"} else {"Memory (RAM):"}) $ramStr
-    Add-LinhaInfo $panelHardware $(if ($pt) {"Armazenamento:"} else {"Storage:"}) $discoStr
-    Add-LinhaInfo $panelHardware "PageFile:" $pfStr
-    Add-LinhaInfo $panelHardware "Monitor:" $monStr
-    Add-LinhaInfo $panelHardware $(if ($pt) {"Rede Ativa:"} else {"Active Network:"}) $netStr
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Processador:"} else {"Processor:"}) "$($cpu.Name) ($($cpu.NumberOfCores)C / $($cpu.NumberOfLogicalProcessors)T)" "#F1F5F9" $(if ($pt) {"Nucleos fisicos (C) e threads logicas (T) da CPU."} else {"Physical cores (C) and logical threads (T) of the CPU."})
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Placa de Video:"} else {"Graphics Card:"}) "$($gpu.Name) ($vramGB)" "#F1F5F9" $(if ($pt) {"GPU ativa e memoria de video dedicada (VRAM)."} else {"Active GPU and dedicated video memory (VRAM)."})
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Memoria RAM:"} else {"Memory (RAM):"}) $ramStr $(if ($pentes.Count -eq 1) {"#FACC15"} else {"#4ADE80"}) $(if ($pt) {"Dual-Channel (2+ pentes) dobra a largura de banda e melhora o FPS."} else {"Dual-Channel (2+ sticks) doubles memory bandwidth and boosts FPS."})
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Armazenamento:"} else {"Storage:"}) $discoStr "#F1F5F9" $(if ($pt) {"Tipo de disco principal, saude SMART e espaco livre em C:."} else {"Primary drive type, SMART health status and free space on C:."})
+    Add-LinhaInfo $panelHardware "PageFile:" $pfStr "#F1F5F9" $(if ($pt) {"Memoria virtual no disco usada quando a RAM fisica enche."} else {"Virtual memory on disk used when physical RAM fills up."})
+    Add-LinhaInfo $panelHardware "Monitor:" $monStr "#F1F5F9" $(if ($pt) {"Confira se os Hz estao no maximo suportado pelo seu monitor."} else {"Check if refresh rate (Hz) is set to your monitor maximum."})
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Rede Ativa:"} else {"Active Network:"}) $netStr "#F1F5F9" $(if ($pt) {"Adaptador fisico conectado, velocidade do cabo/Wi-Fi e IP local."} else {"Active physical network adapter, link speed and local IP."})
+
 
     $jvReg = Get-ItemProperty "HKLM:\SOFTWARE\JVOptimizer" -ErrorAction SilentlyContinue
     Add-CheckSinal $(if ($jvReg) { "Assinatura JV Optimizer ($($jvReg.LastRun) - $($jvReg.Preset))" } else { if ($pt) {"Assinatura JV Optimizer (Nunca rodado)"} else {"JV Optimizer Signature (Never run)"} }) ($null -ne $jvReg)
@@ -232,13 +235,27 @@ function Carregar-DadosAbaInfo {
 
 $wuPol = Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -ErrorAction SilentlyContinue
 Add-CheckSinal $(if ($pt) {"Politicas do Windows Update alteradas"} else {"Windows Update policies modified"}) ($null -ne $wuPol)
-$drivers = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue |
-Where-Object { $_.DeviceClass -in @("DISPLAY","NET","MEDIA","SCSIADAPTER") -and $_.DeviceName } |
-Select-Object DeviceName, DriverVersion, DriverDate -Unique | Select-Object -First 10
-foreach ($drv in $drivers) {
-$dataFmt = if ($drv.DriverDate) { ([DateTime]$drv.DriverDate).ToString("dd/MM/yyyy") } else { "N/A" }
-Add-LinhaInfo $panelDrivers "$($drv.DeviceName):" "v$($drv.DriverVersion)  ($dataFmt)" "#CBD5E1"
-}
+    $drivers = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.DeviceClass -in @("DISPLAY","NET","MEDIA","SCSIADAPTER") -and
+            $_.DeviceName -and
+            $_.DeviceName -notmatch "WAN Miniport|Microsoft|Generic|Root|Virtual|Remote|Debug|Print|Hid|Bluetooth" -and
+            $_.DriverProviderName -ne "Microsoft"
+        } | Select-Object DeviceClass, DeviceName, DriverVersion, DriverDate -Unique | Select-Object -First 8
+
+    foreach ($drv in $drivers) {
+        $cat = switch ($drv.DeviceClass) {
+            "DISPLAY"     { if ($pt) {"[Video / GPU]"} else {"[Video / GPU]"} }
+            "NET"         { if ($pt) {"[Rede / LAN]"}  else {"[Network]"} }
+            "MEDIA"       { if ($pt) {"[Audio]"}       else {"[Audio]"} }
+            "SCSIADAPTER" { if ($pt) {"[Storage]"}     else {"[Storage]"} }
+            default       { "[Driver]" }
+        }
+        $dataFmt = if ($drv.DriverDate) { ([DateTime]$drv.DriverDate).ToString("dd/MM/yyyy") } else { "N/A" }
+        $corDrv = if ($drv.DriverDate -and ([DateTime]$drv.DriverDate) -lt (Get-Date).AddYears(-2)) { "#FACC15" } else { "#CBD5E1" }
+        Add-LinhaInfo $panelDrivers "$cat $($drv.DeviceName):" "v$($drv.DriverVersion)  ($dataFmt)" $corDrv $(if ($pt) {"Drivers em amarelo tem mais de 2 anos e podem ter atualizacao."} else {"Drivers in yellow are over 2 years old and may have updates."})
+    }
+
 }
 $infoRoot.FindName("BtnInfoRefresh").Add_Click({ Carregar-DadosAbaInfo })
 $infoRoot.FindName("BtnInfoWinUpd").Add_Click({ Start-Process "ms-settings:windowsupdate-optionalupdates" })
