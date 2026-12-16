@@ -2,9 +2,11 @@
 # MODULO: tab_info.ps1 (ABA INFO - DIAGNOSTICO COMPLETO DE HARDWARE E DRIVERS)
 # ==============================================================================
 
-[xml]$infoXaml = @'
-<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="4">
+$u1 = "http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+$u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
+
+[xml]$infoXaml = @"
+<StackPanel xmlns="$u1" xmlns:x="$u2" Margin="4">
 
     <Border Name="BoxAlertaDriver" Background="#2B1418" BorderBrush="#F87171" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,12" Visibility="Collapsed">
         <StackPanel>
@@ -47,7 +49,7 @@
     <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
     <StackPanel Name="PanelDrivers" Margin="0,0,0,12"/>
 </StackPanel>
-'@
+"@
 
 $infoReader = New-Object System.Xml.XmlNodeReader $infoXaml
 $infoRoot = [Windows.Markup.XamlReader]::Load($infoReader)
@@ -113,7 +115,7 @@ function Carregar-DadosAbaInfo {
     $isNotebook = ($null -ne $bat)
 
     $tipoMaquina = if ($isNotebook) { if ($pt) { "Notebook (Laptop)" } else { "Laptop (Notebook)" } } else { if ($pt) { "PC de Mesa (Desktop)" } else { "Desktop PC" } }
-    $arq = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+    $arq = if ($env:PROCESSOR_ARCHITECTURE -match "ARM") { "ARM64" } elseif ([System.Environment]::Is64BitOperatingSystem) { "x64" } else { "x86" }
     $dispVer = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -ErrorAction SilentlyContinue).DisplayVersion
     $winStr = "$($os.Caption -replace 'Microsoft ','') ($dispVer / Build $($os.BuildNumber)) [$arq]"
 
@@ -146,14 +148,14 @@ function Carregar-DadosAbaInfo {
     $uptime = (Get-Date) - $os.LastBootUpTime
     $uptimeStr = "$($uptime.Days)d $($uptime.Hours)h $($uptime.Minutes)m"
 
-    Add-LinhaInfo $panelSistema (if ($pt) {"Tipo de Maquina:"} else {"Machine Type:"}) $tipoMaquina "#74C0FC"
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Tipo de Maquina:"} else {"Machine Type:"}) $tipoMaquina "#74C0FC"
     Add-LinhaInfo $panelSistema "Windows:" $winStr
     Add-LinhaInfo $panelSistema "BIOS:" $biosStr
     Add-LinhaInfo $panelSistema "Secure Boot:" $sbStatus
     Add-LinhaInfo $panelSistema "TPM:" $tpmStatus
-    Add-LinhaInfo $panelSistema (if ($pt) {"Virtualizacao:"} else {"Virtualization:"}) $virtStatus
-    Add-LinhaInfo $panelSistema (if ($pt) {"Saude da Bateria:"} else {"Battery Health:"}) $batStr
-    Add-LinhaInfo $panelSistema (if ($pt) {"Tempo Ligado:"} else {"System Uptime:"}) $uptimeStr
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Virtualizacao:"} else {"Virtualization:"}) $virtStatus
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Saude da Bateria:"} else {"Battery Health:"}) $batStr
+    Add-LinhaInfo $panelSistema $(if ($pt) {"Tempo Ligado:"} else {"System Uptime:"}) $uptimeStr
 
     $gpu = Get-CimInstance Win32_VideoController | Select-Object -First 1
     $vramBytes = (Get-ItemProperty "HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" -Name "HardwareInformation.qwMemorySize" -ErrorAction SilentlyContinue)."HardwareInformation.qwMemorySize"
@@ -188,51 +190,51 @@ function Carregar-DadosAbaInfo {
     $ip  = (Get-NetIPAddress -InterfaceIndex $net.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).IPAddress
     $netStr = if ($net) { "$($net.Name) ($($net.LinkSpeed)) — IP: $ip" } else { if ($pt) {"Desconectado"} else {"Disconnected"} }
 
-    Add-LinhaInfo $panelHardware (if ($pt) {"Processador:"} else {"Processor:"}) "$($cpu.Name) ($($cpu.NumberOfCores)C / $($cpu.NumberOfLogicalProcessors)T)"
-    Add-LinhaInfo $panelHardware (if ($pt) {"Placa de Video:"} else {"Graphics Card:"}) "$($gpu.Name) ($vramGB)"
-    Add-LinhaInfo $panelHardware (if ($pt) {"Memoria RAM:"} else {"Memory (RAM):"}) $ramStr
-    Add-LinhaInfo $panelHardware (if ($pt) {"Armazenamento:"} else {"Storage:"}) $discoStr
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Processador:"} else {"Processor:"}) "$($cpu.Name) ($($cpu.NumberOfCores)C / $($cpu.NumberOfLogicalProcessors)T)"
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Placa de Video:"} else {"Graphics Card:"}) "$($gpu.Name) ($vramGB)"
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Memoria RAM:"} else {"Memory (RAM):"}) $ramStr
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Armazenamento:"} else {"Storage:"}) $discoStr
     Add-LinhaInfo $panelHardware "PageFile:" $pfStr
     Add-LinhaInfo $panelHardware "Monitor:" $monStr
-    Add-LinhaInfo $panelHardware (if ($pt) {"Rede Ativa:"} else {"Active Network:"}) $netStr
+    Add-LinhaInfo $panelHardware $(if ($pt) {"Rede Ativa:"} else {"Active Network:"}) $netStr
 
     $jvReg = Get-ItemProperty "HKLM:\SOFTWARE\JVOptimizer" -ErrorAction SilentlyContinue
-    Add-CheckSinal (if ($jvReg) { "Assinatura JV Optimizer ($($jvReg.LastRun) - $($jvReg.Preset))" } else { if ($pt) {"Assinatura JV Optimizer (Nunca rodado)"} else {"JV Optimizer Signature (Never run)"} }) ($null -ne $jvReg)
+    Add-CheckSinal $(if ($jvReg) { "Assinatura JV Optimizer ($($jvReg.LastRun) - $($jvReg.Preset))" } else { if ($pt) {"Assinatura JV Optimizer (Nunca rodado)"} else {"JV Optimizer Signature (Never run)"} }) ($null -ne $jvReg)
 
     $planoAtivo = (powercfg /getactivescheme) -join " "
     $planoAlterado = ($planoAtivo -notmatch "381b4222-f694-41f0-9685-ff5bb260df2e")
-    Add-CheckSinal (if ($pt) {"Plano de Energia alterado (diferente do Equilibrado)"} else {"Power Plan changed (non-default Balanced)"}) $planoAlterado
+    Add-CheckSinal $(if ($pt) {"Plano de Energia alterado (diferente do Equilibrado)"} else {"Power Plan changed (non-default Balanced)"}) $planoAlterado
 
     $vfx = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" -Name "VisualFXSetting" -ErrorAction SilentlyContinue).VisualFXSetting
-    Add-CheckSinal (if ($pt) {"Efeitos Visuais alterados"} else {"Visual Effects modified"}) ($vfx -eq 2 -or $vfx -eq 3)
+    Add-CheckSinal $(if ($pt) {"Efeitos Visuais alterados"} else {"Visual Effects modified"}) ($vfx -eq 2 -or $vfx -eq 3)
 
     $hiber = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Power" -Name "HibernateEnabled" -ErrorAction SilentlyContinue).HibernateEnabled
-    Add-CheckSinal (if ($pt) {"Hibernacao desativada"} else {"Hibernation disabled"}) ($hiber -eq 0)
+    Add-CheckSinal $(if ($pt) {"Hibernacao desativada"} else {"Hibernation disabled"}) ($hiber -eq 0)
 
     $telem = (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection" -Name "AllowTelemetry" -ErrorAction SilentlyContinue).AllowTelemetry
-    Add-CheckSinal (if ($pt) {"Telemetria reduzida no Registro"} else {"Telemetry reduced in Registry"}) ($telem -eq 0)
+    Add-CheckSinal $(if ($pt) {"Telemetria reduzida no Registro"} else {"Telemetry reduced in Registry"}) ($telem -eq 0)
 
     $faxSvc = Get-Service -Name "Fax" -ErrorAction SilentlyContinue
-    Add-CheckSinal (if ($pt) {"Servicos secundarios ajustados (Fax/DiagTrack)"} else {"Secondary services tweaked (Fax/DiagTrack)"}) ($null -eq $faxSvc -or $faxSvc.StartType -eq "Disabled" -or $faxSvc.StartType -eq "Manual")
+    Add-CheckSinal $(if ($pt) {"Servicos secundarios ajustados (Fax/DiagTrack)"} else {"Secondary services tweaked (Fax/DiagTrack)"}) ($null -eq $faxSvc -or $faxSvc.StartType -eq "Disabled" -or $faxSvc.StartType -eq "Manual")
 
     $bgApps = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" -Name "GlobalUserDisabled" -ErrorAction SilentlyContinue).GlobalUserDisabled
-    Add-CheckSinal (if ($pt) {"Apps em Segundo Plano bloqueados"} else {"Background Apps disabled"}) ($bgApps -eq 1)
+    Add-CheckSinal $(if ($pt) {"Apps em Segundo Plano bloqueados"} else {"Background Apps disabled"}) ($bgApps -eq 1)
 
     $hags = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" -Name "HwSchMode" -ErrorAction SilentlyContinue).HwSchMode
-    Add-CheckSinal (if ($pt) {"Agendamento de GPU (HAGS) alterado"} else {"Hardware GPU Scheduling (HAGS) modified"}) ($null -ne $hags)
+    Add-CheckSinal $(if ($pt) {"Agendamento de GPU (HAGS) alterado"} else {"Hardware GPU Scheduling (HAGS) modified"}) ($null -ne $hags)
 
     $dnsServers = (Get-DnsClientServerAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue).ServerAddresses
     $dnsCustom = ($dnsServers -contains "1.1.1.1" -or $dnsServers -contains "8.8.8.8" -or $dnsServers -contains "9.9.9.9")
-    Add-CheckSinal (if ($pt) {"DNS Customizado ou Tweaks de Rede"} else {"Custom DNS or Network Tweaks"}) $dnsCustom
+    Add-CheckSinal $(if ($pt) {"DNS Customizado ou Tweaks de Rede"} else {"Custom DNS or Network Tweaks"}) $dnsCustom
 
     $copilotPkg = Get-AppxPackage -Name "*Copilot*" -ErrorAction SilentlyContinue
-    Add-CheckSinal (if ($pt) {"Bloatwares nativos removidos"} else {"Built-in Bloatware removed"}) ($null -eq $copilotPkg)
+    Add-CheckSinal $(if ($pt) {"Bloatwares nativos removidos"} else {"Built-in Bloatware removed"}) ($null -eq $copilotPkg)
 
-    $wuPol = Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -ErrorAction SilentlyContinue
-Add-CheckSinal (if ($pt) {"Politicas do Windows Update alteradas"} else {"Windows Update policies modified"}) ($null -ne $wuPol)
-    $drivers = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue |
-        Where-Object { $_.DeviceClass -in @("DISPLAY","NET","MEDIA","SCSIADAPTER") -and $_.DeviceName } |
-        Select-Object DeviceName, DriverVersion, DriverDate -Unique | Select-Object -First 10
+$wuPol = Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -ErrorAction SilentlyContinue
+Add-CheckSinal $(if ($pt) {"Politicas do Windows Update alteradas"} else {"Windows Update policies modified"}) ($null -ne $wuPol)
+$drivers = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue |
+Where-Object { $_.DeviceClass -in @("DISPLAY","NET","MEDIA","SCSIADAPTER") -and $_.DeviceName } |
+Select-Object DeviceName, DriverVersion, DriverDate -Unique | Select-Object -First 10
 foreach ($drv in $drivers) {
 $dataFmt = if ($drv.DriverDate) { ([DateTime]$drv.DriverDate).ToString("dd/MM/yyyy") } else { "N/A" }
 Add-LinhaInfo $panelDrivers "$($drv.DeviceName):" "v$($drv.DriverVersion)  ($dataFmt)" "#CBD5E1"
