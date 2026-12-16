@@ -125,11 +125,41 @@ function Carregar-DadosAbaInfo {
         $sbReg = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State" -Name "UEFISecureBootEnabled" -ErrorAction SilentlyContinue).UEFISecureBootEnabled
     $sbStatus = if ($sbReg -eq 1) { if ($pt) { "Habilitado" } else { "Enabled" } } elseif ($sbReg -eq 0) { if ($pt) { "Desabilitado" } else { "Disabled" } } else { if ($pt) { "Nao Suportado (Legado)" } else { "Unsupported (Legacy)" } }
 
-    $tpmWmi = Get-CimInstance -Namespace "root\cimv2\security\microsofttpm" -ClassName "Win32_Tpm" -ErrorAction SilentlyContinue
-    $tpmStatus = if ($tpmWmi -and $tpmWmi.IsEnabled_InitialValue -and $tpmWmi.IsActivated_InitialValue) {
-        $verTpm = ($tpmWmi.SpecVersion -split ",")[0]
-        if ($pt) { "Habilitado e Ativo (TPM $verTpm)" } else { "Enabled & Active (TPM $verTpm)" }
-    } else { if ($pt) { "Desabilitado / Ausente" } else { "Disabled / Missing" } }
+        $tpmStatus = $null
+    try {
+        $tpmCmd = Get-Tpm -ErrorAction Stop
+        if ($tpmCmd.TpmPresent -and $tpmCmd.TpmReady) {
+            $tpmStatus = if ($pt) { "Habilitado e Ativo (TPM 2.0)" } else { "Enabled & Active (TPM 2.0)" }
+        } elseif (-not $tpmCmd.TpmPresent) {
+            $tpmStatus = if ($pt) { "Desabilitado / Ausente" } else { "Disabled / Missing" }
+        }
+    } catch {}
+
+    if (-not $tpmStatus) {
+        try {
+            $tpmWmi = Get-CimInstance -Namespace "root\cimv2\security\microsofttpm" -ClassName "Win32_Tpm" -ErrorAction Stop
+            if ($tpmWmi -and $tpmWmi.IsEnabled_InitialValue -and $tpmWmi.IsActivated_InitialValue) {
+                $verTpm = ($tpmWmi.SpecVersion -split ",")[0]
+                $tpmStatus = if ($pt) { "Habilitado e Ativo (TPM $verTpm)" } else { "Enabled & Active (TPM $verTpm)" }
+            }
+        } catch {}
+    }
+
+    if (-not $tpmStatus) {
+        try {
+            $tpmDev = Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object { $_.Name -match "Trusted Platform Module|TPM" } | Select-Object -First 1
+            if ($tpmDev -and $tpmDev.ConfigManagerErrorCode -eq 0) {
+                $tpmStatus = if ($pt) { "Habilitado e Ativo (TPM 2.0)" } else { "Enabled & Active (TPM 2.0)" }
+            } elseif ($tpmDev) {
+                $tpmStatus = if ($pt) { "Detectado com erro (cheque tpm.msc)" } else { "Detected with error (check tpm.msc)" }
+            }
+        } catch {}
+    }
+
+    if (-not $tpmStatus) {
+        $tpmStatus = if ($pt) { "Nao foi possivel verificar (cheque via tpm.msc)" } else { "Unable to verify (check via tpm.msc)" }
+    }
+
 
     $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
     $virtStatus = if ($cpu.VirtualizationFirmwareEnabled) { if ($pt) { "Habilitada (VT-x / AMD-V)" } else { "Enabled (VT-x / AMD-V)" } } else { if ($pt) { "Desabilitada na BIOS" } else { "Disabled in BIOS" } }
