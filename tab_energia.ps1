@@ -2,8 +2,8 @@
 # MODULO: tab_energia.ps1 (ABA ENERGIA - PLANOS, TURBO POR APP E IMPORTACAO .POW)
 # ==============================================================================
 
-$u1 = "http://microsoft.com"
-$u2 = "http://microsoft.com"
+$u1 = "http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+$u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
 
 [xml]$energiaXaml = @"
 <StackPanel xmlns="$u1" xmlns:x="$u2" Margin="4">
