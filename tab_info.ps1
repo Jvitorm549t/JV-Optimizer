@@ -161,8 +161,10 @@ function Carregar-DadosAbaInfo {
     }
 
 
-    $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
-    $virtStatus = if ($cpu.VirtualizationFirmwareEnabled) { if ($pt) { "Habilitada (VT-x / AMD-V)" } else { "Enabled (VT-x / AMD-V)" } } else { if ($pt) { "Desabilitada na BIOS" } else { "Disabled in BIOS" } }
+        $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+    $cs  = Get-CimInstance Win32_ComputerSystem | Select-Object -First 1
+    $virtAtiva = ($cpu.VirtualizationFirmwareEnabled -or $cs.HypervisorPresent)
+    $virtStatus = if ($virtAtiva) { if ($pt) { "Habilitada (VT-x / AMD-V)" } else { "Enabled (VT-x / AMD-V)" } } else { if ($pt) { "Desabilitada na BIOS" } else { "Disabled in BIOS" } }
 
     $batStr = if (-not $isNotebook) {
         if ($pt) { "Nao aplicavel (PC de Mesa)" } else { "N/A (Desktop PC)" }
