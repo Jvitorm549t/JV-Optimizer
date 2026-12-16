@@ -2,8 +2,8 @@
 # MODULO: tab_energia.ps1 (ABA ENERGIA - PLANOS, TURBO POR APP E IMPORTACAO .POW)
 # ==============================================================================
 
-$u1 = "http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-$u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
+$u1 = "http://microsoft.com"
+$u2 = "http://microsoft.com"
 
 [xml]$energiaXaml = @"
 <StackPanel xmlns="$u1" xmlns:x="$u2" Margin="4">
@@ -47,8 +47,8 @@ $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
     <TextBlock Name="SecAjustesEnergia" Text="CONTROLES AVANCADOS SEPARADOS" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
     <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
     <StackPanel Margin="0,0,0,14">
-        <CheckBox Name="ChkCoreParking" Style="{StaticResource Win11Toggle}" Content="Desativar Core Parking (Manter 100% dos nucleos acordados)" Foreground="#FB923C" Margin="0,4"/>
-        <CheckBox Name="ChkIdleDisable" Style="{StaticResource Win11Toggle}" Content="Latencia Extrema — Idle Disabled (Zera descanso da CPU / Marca 100% no Gerenciador)" Foreground="#F87171" Margin="0,6"/>
+        <CheckBox Name="ChkCoreParking" Content="Desativar Core Parking (Manter 100% dos nucleos acordados)" Foreground="#FB923C" Margin="0,4"/>
+        <CheckBox Name="ChkIdleDisable" Content="Latencia Extrema — Idle Disabled (Zera descanso da CPU / Marca 100% no Gerenciador)" Foreground="#F87171" Margin="0,6"/>
         <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
             <TextBlock Name="LblSuspensao" Text="Suspensao do PC:" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="0,0,10,0"/>
             <Button Name="BtnSleep15" Content="15 min" Padding="9,3" Margin="0,0,6,0"/>
@@ -67,7 +67,7 @@ $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
             <Button Name="BtnRemExe" Content="Remover Selecionado" Padding="10,3"/>
         </StackPanel>
         <ListBox Name="ListTurboExes" Height="74" Background="#171D2B" Foreground="#E2E8F0" BorderBrush="#2A344D" Margin="0,0,0,6"/>
-        <CheckBox Name="ChkTurboAppAtivo" Style="{StaticResource Win11Toggle}" Content="Habilitar Monitor de Turbo Boost por Aplicativo em Segundo Plano" Foreground="#FB923C"/>
+        <CheckBox Name="ChkTurboAppAtivo" Content="Habilitar Monitor de Turbo Boost por Aplicativo em Segundo Plano" Foreground="#FB923C"/>
     </StackPanel>
 
     <TextBlock Name="SecPowIO" Text="IMPORTAR E EXPORTAR PLANOS (.POW)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
@@ -135,13 +135,11 @@ function Ativar-PlanoPorGuid([string]$guidAlvo, [string]$guidBaseFallback = "") 
     Atualizar-StatusEnergia
 }
 
-# Planos Nativos
 $energiaRoot.FindName("BtnPwrSave").Add_Click({ Ativar-PlanoPorGuid "a1841308-3541-4fab-bc81-f71556f20b4a" "a1841308-3541-4fab-bc81-f71556f20b4a" })
 $energiaRoot.FindName("BtnPwrBal").Add_Click({  Ativar-PlanoPorGuid "381b4222-f694-41f0-9685-ff5bb260df2e" "381b4222-f694-41f0-9685-ff5bb260df2e" })
 $energiaRoot.FindName("BtnPwrHigh").Add_Click({ Ativar-PlanoPorGuid "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" })
 $energiaRoot.FindName("BtnPwrUlt").Add_Click({  Ativar-PlanoPorGuid "e9a42b02-d5df-448d-aa00-03f14749eb61" "e9a42b02-d5df-448d-aa00-03f14749eb61" })
 
-# Plano JV - Silencioso & Frio
 $energiaRoot.FindName("BtnJVQuiet").Add_Click({
     $guidQ = "11111111-2222-3333-4444-555555555501"
     $lista = (powercfg /list) -join "`n"
@@ -156,7 +154,6 @@ $energiaRoot.FindName("BtnJVQuiet").Add_Click({
     Atualizar-StatusEnergia
 })
 
-# Plano JV - Potente & Jogos (Sem alterar Suspensao!)
 $energiaRoot.FindName("BtnJVGame").Add_Click({
     $guidG = "11111111-2222-3333-4444-555555555502"
     $lista = (powercfg /list) -join "`n"
@@ -174,7 +171,6 @@ $energiaRoot.FindName("BtnJVGame").Add_Click({
     Atualizar-StatusEnergia
 })
 
-# Controles Avancados Separados
 $chkCorePark.Add_Checked({
     powercfg -setacvalueindex scheme_current sub_processor CPMINCORES 100 | Out-Null
     powercfg -setactive scheme_current | Out-Null
@@ -196,7 +192,6 @@ $chkIdleDis.Add_Unchecked({
 $energiaRoot.FindName("BtnSleep15").Add_Click({ powercfg -change -standby-timeout-ac 15 | Out-Null })
 $energiaRoot.FindName("BtnSleep30").Add_Click({ powercfg -change -standby-timeout-ac 30 | Out-Null })
 $energiaRoot.FindName("BtnSleepNever").Add_Click({ powercfg -change -standby-timeout-ac 0 | Out-Null })
-# Gerenciamento da Lista de .EXE para Turbo Boost Inteligente
 $energiaRoot.FindName("BtnAddExe").Add_Click({
     $val = $txtNovoExe.Text.Trim()
     if ($val -and -not ($listExes.Items -contains $val)) {
@@ -220,7 +215,6 @@ $energiaRoot.FindName("BtnRemExe").Add_Click({
     if ($listExes.SelectedItem) { $listExes.Items.Remove($listExes.SelectedItem) }
 })
 
-# Timer leve (a cada 4 segundos) enquanto o app estiver aberto para alternar Turbo Boost por .EXE
 $global:TimerTurboApp = New-Object System.Windows.Threading.DispatcherTimer
 $global:TimerTurboApp.Interval = [TimeSpan]::FromSeconds(4)
 $global:UltimoEstadoBoost = -1
@@ -239,7 +233,6 @@ $global:TimerTurboApp.Add_Tick({
 })
 $global:TimerTurboApp.Start()
 
-# Importar e Exportar .POW
 $energiaRoot.FindName("BtnImportPow").Add_Click({
     Add-Type -AssemblyName System.Windows.Forms
     $dlg = New-Object System.Windows.Forms.OpenFileDialog
@@ -267,7 +260,6 @@ $energiaRoot.FindName("BtnExportPow").Add_Click({
 
 $energiaRoot.FindName("BtnEnergiaRefresh").Add_Click({ Atualizar-StatusEnergia })
 
-# Tooltips explicativos
 $energiaRoot.FindName("BtnJVQuiet").ToolTip     = "Limita CPU em 99% (desliga Turbo Boost) para manter notebooks frios e silenciosos."
 $energiaRoot.FindName("BtnJVGame").ToolTip      = "Ativa Desempenho Maximo + PCIe ASPM Desligado + Rede Maxima sem alterar sua suspensao."
 $chkCorePark.ToolTip                            = "Impede que o Windows desligue nucleos secundarios da CPU. Melhora 1% Low FPS (aumenta consumo em notebooks)."
