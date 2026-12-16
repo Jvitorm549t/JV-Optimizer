@@ -122,7 +122,7 @@ function Carregar-DadosAbaInfo {
     $modoBios = if ($env:firmware_type -eq "UEFI") { "UEFI" } else { if ($pt) { "Legado (Legacy / MBR)" } else { "Legacy (MBR)" } }
     $biosStr = "$($bios.Manufacturer) $($bios.SMBIOSBIOSVersion) [$modoBios]"
 
-    `    $sbReg = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State" -Name "UEFISecureBootEnabled" -ErrorAction SilentlyContinue).UEFISecureBootEnabled
+        $sbReg = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State" -Name "UEFISecureBootEnabled" -ErrorAction SilentlyContinue).UEFISecureBootEnabled
     $sbStatus = if ($sbReg -eq 1) { if ($pt) { "Habilitado" } else { "Enabled" } } elseif ($sbReg -eq 0) { if ($pt) { "Desabilitado" } else { "Disabled" } } else { if ($pt) { "Nao Suportado (Legado)" } else { "Unsupported (Legacy)" } }
 
     $tpmWmi = Get-CimInstance -Namespace "root\cimv2\security\microsofttpm" -ClassName "Win32_Tpm" -ErrorAction SilentlyContinue
