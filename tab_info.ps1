@@ -3,8 +3,8 @@
 # ==============================================================================
 
 [xml]$infoXaml = @'
-<StackPanel xmlns="http://microsoft.com"
-            xmlns:x="http://microsoft.com" Margin="4">
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="4">
 
     <Border Name="BoxAlertaDriver" Background="#2B1418" BorderBrush="#F87171" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,12" Visibility="Collapsed">
         <StackPanel>
@@ -230,9 +230,9 @@ function Carregar-DadosAbaInfo {
 
     $wuPol = Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" -ErrorAction SilentlyContinue
 Add-CheckSinal (if ($pt) {"Politicas do Windows Update alteradas"} else {"Windows Update policies modified"}) ($null -ne $wuPol)
-$drivers = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue |
-Where-Object { $.DeviceClass -in @("DISPLAY","NET","MEDIA","SCSIADAPTER") -and $.DeviceName } |
-Select-Object DeviceName, DriverVersion, DriverDate -Unique | Select-Object -First 10
+    $drivers = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue |
+        Where-Object { $_.DeviceClass -in @("DISPLAY","NET","MEDIA","SCSIADAPTER") -and $_.DeviceName } |
+        Select-Object DeviceName, DriverVersion, DriverDate -Unique | Select-Object -First 10
 foreach ($drv in $drivers) {
 $dataFmt = if ($drv.DriverDate) { ([DateTime]$drv.DriverDate).ToString("dd/MM/yyyy") } else { "N/A" }
 Add-LinhaInfo $panelDrivers "$($drv.DeviceName):" "v$($drv.DriverVersion)  ($dataFmt)" "#CBD5E1"
