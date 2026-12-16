@@ -28,12 +28,15 @@ function Write-LogTerminal($mensagem, $cor = "Gray") {
     Write-Host "[$hora] $mensagem" -ForegroundColor $cor
 }
 
-# 2. SISTEMA DE CADEADO POR ARQUIVO-CHAVE (SHA-256)
-$hashAutorizado = "1EA5E93EE387C870371BA10A390397D387B6C0791EF12D478DCFE9311AEA256A"
-Write-LogTerminal "[SEGURANCA] Verificando chave de autorizacao jv_auth.key..." "Yellow"
-
 $caminhosPossiveis = @(
+    "$env:USERPROFILE\Downloads\jv_auth.key",
+    "$env:USERPROFILE\Desktop\jv_auth.key",
+    "$env:USERPROFILE\OneDrive\Desktop\jv_auth.key",
+    "$env:USERPROFILE\Documents\jv_auth.key",
     "C:\jv_auth.key",
+    "C:\Windows\jv_auth.key"
+)
+
     "$env:USERPROFILE\Desktop\jv_auth.key",
     'C:\Users\Jvitorm549\Downloads\$planos de energia\jv_auth.key',
     "C:\Windows\jv_auth.key"
