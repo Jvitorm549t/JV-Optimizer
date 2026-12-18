@@ -5,336 +5,213 @@
 $u1 = "http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
 
-[xml]$otimXaml = @"
+[xml]$persXaml = @"
 <StackPanel xmlns="$u1" xmlns:x="$u2" Margin="4">
 
-    <TextBlock Text="NORMAL: LIMPEZA SEGURA &amp; SSD (100% SEGURO)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+    <TextBlock Name="SecVfx" Text="EFEITOS VISUAIS DO WINDOWS (3 NIVEIS)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
     <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
-    <StackPanel Margin="0,0,0,14">
-        <CheckBox Name="OptTempClean" Content="Limpeza Profunda de Temporarios (%TEMP%, Prefetch e Cache Windows Update)" IsChecked="True" Margin="0,4"/>
-        <CheckBox Name="OptDnsFlush" Content="Limpar Cache DNS do Windows (ipconfig /flushdns)" IsChecked="True" Margin="0,6"/>
-        <CheckBox Name="OptNtfsSsd" Content="Otimizacao NTFS no SSD (Desativar Ultimo Acesso e Nomes 8.3 para poupar SSD)" Margin="0,6"/>
-        <CheckBox Name="OptStickyKeys" Content="Desativar Teclas de Aderencia (Impede pop-up ao apertar Shift 5 vezes em jogos)" Margin="0,6"/>
-        <CheckBox Name="OptPreferIpv4" Content="Preferir IPv4 sobre IPv6 (Evita atrasos de resolucao DNS em operadoras locais)" Margin="0,6"/>
+    <WrapPanel Margin="0,0,0,16">
+        <Button Name="BtnVfxBonito" Content="Bonito (Padrao do Windows)" Margin="0,0,8,6"/>
+        <Button Name="BtnVfxEquil" Content="Rapido, Mas Nao Feio (Equilibrado)" Margin="0,0,8,6"/>
+        <Button Name="BtnVfxMax" Content="Desempenho Maximo (Classico)" Foreground="#FACC15" Margin="0,0,8,6"/>
+    </WrapPanel>
+
+    <TextBlock Name="SecAparencia" Text="APARENCIA E SISTEMA (WINDOWS 10 / 11)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+    <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
+    <StackPanel Margin="0,0,0,16">
+        <CheckBox Name="ChkDarkMode" Foreground="#F1F5F9" Content="Modo Escuro Global (Sistema e Aplicativos)" Margin="0,4"/>
+        <CheckBox Name="ChkClassicMenu" Foreground="#F1F5F9" Content="Menu de Contexto Classico do Windows 11 (Botao direito completo)" Margin="0,6"/>
+        <CheckBox Name="ChkVerboseBoot" Foreground="#F1F5F9" Content="Tela Azul (BSoD) e Logon Detalhado (Mostra servicos ao ligar/desligar)" Margin="0,6"/>
     </StackPanel>
 
-    <TextBlock Text="AMARELO: PRIVACIDADE, IA &amp; SEGUNDO PLANO (SE NECESSARIO)" Foreground="#FACC15" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+    <TextBlock Name="SecMouseExp" Text="MOUSE E EXPLORADOR DE ARQUIVOS" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
     <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
-    <StackPanel Margin="0,0,0,14">
-        <CheckBox Name="OptHibernate" Foreground="#FACC15" Content="Desativar Hibernacao (Apaga hiberfil.sys e libera GBs no SSD — desliga Fast Startup)" Margin="0,4"/>
-        <CheckBox Name="OptTelemetry" Foreground="#FACC15" Content="Cortar Telemetria, ID de Propaganda e Sugestoes no Menu Iniciar" Margin="0,6"/>
-        <CheckBox Name="OptActivityHist" Foreground="#FACC15" Content="Desativar Historico de Atividades e Sincronizacao na Nuvem (Activity History)" Margin="0,6"/>
-        <CheckBox Name="OptCopilotRecall" Foreground="#FACC15" Content="Bloquear Windows Copilot, Recall e Capturas de IA em Segundo Plano" Margin="0,6"/>
-        <CheckBox Name="OptLocation" Foreground="#FACC15" Content="Desativar Rastreamento de Localizacao do Dispositivo (Location Tracking)" Margin="0,6"/>
-        <CheckBox Name="OptWer" Foreground="#FACC15" Content="Desativar Relatorios de Erros do Windows (Impede travamento ao fechar apps)" Margin="0,6"/>
-        <CheckBox Name="OptStorageSense" Foreground="#FACC15" Content="Desativar Sensor de Armazenamento Automatico (Evita varreduras de disco jogando)" Margin="0,6"/>
-        <CheckBox Name="OptBgApps" Foreground="#FACC15" Content="Bloquear Apps da Store e Microsoft Edge em Segundo Plano (StartupBoost)" Margin="0,6"/>
-        <CheckBox Name="OptDeliveryP2P" Foreground="#FACC15" Content="Desativar Entrega Otimizada P2P (Impede Windows de usar seu upload para updates)" Margin="0,6"/>
-        <CheckBox Name="OptRemoteAssist" Foreground="#FACC15" Content="Desativar Assistencia Remota e Compartilhamento Legado" Margin="0,6"/>
-        <CheckBox Name="OptNotifTips" Foreground="#FACC15" Content="Cortar Dicas, Notificacoes e Anuncios da Tela de Bloqueio" Margin="0,6"/>
-        <CheckBox Name="OptSearchIdx" Foreground="#FACC15" Content="Desativar Indexacao de Pesquisa (Windows Search — reduz uso de disco em 100%)" Margin="0,6"/>
-        <CheckBox Name="OptServices" Foreground="#FACC15" Content="Otimizar Servicos Secundarios (Preserva Wi-Fi, Audio, Xbox Login e Impressora)" Margin="0,6"/>
+    <StackPanel Margin="0,0,0,16">
+        <CheckBox Name="ChkNoMouseAccel" Foreground="#F1F5F9" Content="Desativar Aceleracao do Mouse (Mira 1:1 linear para jogos)" Margin="0,4"/>
+        <CheckBox Name="ChkShowExt" Foreground="#F1F5F9" Content="Mostrar Extensoes de Arquivos (.exe, .ps1, .zip)" Margin="0,6"/>
+        <CheckBox Name="ChkShowHidden" Foreground="#F1F5F9" Content="Mostrar Arquivos e Pastas Ocultas" Margin="0,6"/>
+        <CheckBox Name="ChkThisPC" Foreground="#F1F5F9" Content="Abrir Explorador de Arquivos direto em 'Este Computador'" Margin="0,6"/>
+        <CheckBox Name="ChkFastExplorer" Foreground="#F1F5F9" Content="Explorador de Arquivos Instantaneo (Desativar descoberta automatica de pasta)" Margin="0,6"/>
+        <CheckBox Name="ChkHideHomeGallery" Foreground="#F1F5F9" Content="Ocultar Abas 'Inicio' e 'Galeria' no Explorador (Windows 11)" Margin="0,6"/>
     </StackPanel>
 
-    <TextBlock Text="LARANJA / VERMELHO / HIBRIDO: REDE, GPU &amp; EMULADORES" Foreground="#FB923C" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+    <TextBlock Name="SecTaskbar" Text="BARRA DE TAREFAS (WINDOWS 11)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
     <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
-    <StackPanel Margin="0,0,0,10">
-        <CheckBox Name="OptNetPower" Foreground="#FB923C" Content="Evitar Economia de Energia na Placa de Rede / Wi-Fi + Desativar Teredo" Margin="0,4"/>
-        <CheckBox Name="OptGameDvr" Margin="0,6">
-            <TextBlock Text="Desativar Game DVR e Gravacao em Segundo Plano do Xbox (Hibrido: Laranja/Vermelho)">
-                <TextBlock.Foreground>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#FB923C" Offset="0.48"/>
-                        <GradientStop Color="#F87171" Offset="0.52"/>
-                    </LinearGradientBrush>
-                </TextBlock.Foreground>
-            </TextBlock>
-        </CheckBox>
-        <CheckBox Name="OptHags" Foreground="#F87171" Content="Ativar Agendamento de GPU Acelerado por Hardware (HAGS)" Margin="0,6"/>
-        <CheckBox Name="OptDisableMpo" Foreground="#F87171" Content="Desativar Multi-Plane Overlay (MPO — corrige piscadas e stuttering NVIDIA/AMD)" Margin="0,6"/>
-        <CheckBox Name="OptNagle" Foreground="#F87171" Content="Otimizacao de Rede / Algoritmo de Nagle (TCPNoDelay para menor ping)" Margin="0,6"/>
-        <CheckBox Name="OptSvcHost" Foreground="#F87171" Content="Agrupar Processos SvcHost pela RAM Real (Derruba processos no Gerenciador)" Margin="0,6"/>
-        <CheckBox Name="OptEmulators" Foreground="#F87171" Content="Prioridade Alta de CPU + GPU Dedicada para Emuladores (HD-Player / BlueStacks)" Margin="0,6"/>
+    <StackPanel Margin="0,0,0,14">
+        <CheckBox Name="ChkTaskbarLeft" Foreground="#F1F5F9" Content="Alinhar Icones da Barra de Tarefas a Esquerda" Margin="0,4"/>
+        <CheckBox Name="ChkHideWidgets" Foreground="#F1F5F9" Content="Ocultar Widgets, Chat e Visao de Tarefas da Barra" Margin="0,6"/>
+        <CheckBox Name="ChkEndTask" Foreground="#F1F5F9" Content="Ativar 'Finalizar Tarefa' ao clicar com botao direito na Barra de Tarefas (Win 11)" Margin="0,6"/>
     </StackPanel>
+
+    <WrapPanel Margin="0,4,0,10">
+        <Button Name="BtnRestartExplorer" Content="Reiniciar Windows Explorer (Aplicar Visual)" Background="#1C2B99" Margin="0,0,8,4"/>
+    </WrapPanel>
 </StackPanel>
 "@
-$otimReader = New-Object System.Xml.XmlNodeReader $otimXaml
-$otimRoot = [Windows.Markup.XamlReader]::Load($otimReader)
-$gridAlvo.Children.Add($otimRoot) | Out-Null
+$persReader = New-Object System.Xml.XmlNodeReader $persXaml
+$persRoot = [Windows.Markup.XamlReader]::Load($persReader)
+$gridAlvo.Children.Add($persRoot) | Out-Null
 
-function Set-RegOtim([string]$path, [string]$name, $value, [string]$type = "DWord") {
+$chkDarkMode    = $persRoot.FindName("ChkDarkMode")
+$chkClassicMenu = $persRoot.FindName("ChkClassicMenu")
+$chkVerboseBoot = $persRoot.FindName("ChkVerboseBoot")
+$chkNoMouseAcc  = $persRoot.FindName("ChkNoMouseAccel")
+$chkShowExt     = $persRoot.FindName("ChkShowExt")
+$chkShowHidden  = $persRoot.FindName("ChkShowHidden")
+$chkThisPC      = $persRoot.FindName("ChkThisPC")
+$chkFastExp     = $persRoot.FindName("ChkFastExplorer")
+$chkHideHomeGal = $persRoot.FindName("ChkHideHomeGallery")
+$chkTaskbarLeft = $persRoot.FindName("ChkTaskbarLeft")
+$chkHideWidgets = $persRoot.FindName("ChkHideWidgets")
+$chkEndTask     = $persRoot.FindName("ChkEndTask")
+
+function Set-RegValueSafe([string]$path, [string]$name, $value, [string]$type = "DWord") {
     if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
     Set-ItemProperty -Path $path -Name $name -Value $value -Type $type -Force
 }
 
-function Add-AcaoOtim([string]$ctrlName, [string]$nomeAmigavel, [scriptblock]$apply, [scriptblock]$undo, [string]$dica = "") {
-    $cb = $otimRoot.FindName($ctrlName)
-    if ($cb) {
-        if ($dica) { $cb.ToolTip = $dica }
-        $global:AcoesOtimizar += [PSCustomObject]@{
-            Nome        = $nomeAmigavel
-            CheckBox    = $cb
-            ApplyScript = $apply
-            UndoScript  = $undo
-        }
-    }
+function Ler-EstadoPersonalizar {
+    $theme = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme" -ErrorAction SilentlyContinue).AppsUseLightTheme
+    $chkDarkMode.IsChecked = ($theme -eq 0)
+
+    $clsidMenu = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"
+    $chkClassicMenu.IsChecked = (Test-Path $clsidMenu)
+
+    $verb = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "VerboseStatus" -ErrorAction SilentlyContinue).VerboseStatus
+    $chkVerboseBoot.IsChecked = ($verb -eq 1)
+
+    $mSpeed = (Get-ItemProperty "HKCU:\Control Panel\Mouse" -Name "MouseSpeed" -ErrorAction SilentlyContinue).MouseSpeed
+    $chkNoMouseAcc.IsChecked = ($mSpeed -eq "0")
+
+    $ext = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -ErrorAction SilentlyContinue).HideFileExt
+    $chkShowExt.IsChecked = ($ext -eq 0)
+
+    $hid = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "Hidden" -ErrorAction SilentlyContinue).Hidden
+    $chkShowHidden.IsChecked = ($hid -eq 1)
+
+    $launch = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "LaunchTo" -ErrorAction SilentlyContinue).LaunchTo
+    $chkThisPC.IsChecked = ($launch -eq 1)
+
+    $ft = (Get-ItemProperty "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" -Name "FolderType" -ErrorAction SilentlyContinue).FolderType
+    $chkFastExp.IsChecked = ($ft -eq "NotSpecified")
+
+    $al = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -ErrorAction SilentlyContinue).TaskbarAl
+    $chkTaskbarLeft.IsChecked = ($al -eq 0)
+
+    $da = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarDa" -ErrorAction SilentlyContinue).TaskbarDa
+    $chkHideWidgets.IsChecked = ($da -eq 0)
+
+    $et = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" -Name "TaskbarEndTask" -ErrorAction SilentlyContinue).TaskbarEndTask
+    $chkEndTask.IsChecked = ($et -eq 1)
 }
+$persRoot.FindName("BtnVfxBonito").Add_Click({
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" "VisualFXSetting" 1
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop" "FontSmoothing" "2" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop" "DragFullWindows" "1" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop\WindowMetrics" "MinAnimate" "1" "String"
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "IconsOnly" 0
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "ListviewAlphaSelect" 1
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarAnimations" 1
+})
 
-# Leitura inteligente do estado atual do PC ao abrir a aba
-function Ler-EstadoOtimizar {
-    $hib = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Power" -Name "HibernateEnabled" -ErrorAction SilentlyContinue).HibernateEnabled
-    if ($hib -eq 0) { $otimRoot.FindName("OptHibernate").IsChecked = $true }
+$persRoot.FindName("BtnVfxEquil").Add_Click({
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" "VisualFXSetting" 3
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop" "FontSmoothing" "2" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop" "DragFullWindows" "1" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop\WindowMetrics" "MinAnimate" "0" "String"
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "IconsOnly" 0
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "ListviewAlphaSelect" 0
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarAnimations" 0
+})
 
-    $tel = (Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection" -Name "AllowTelemetry" -ErrorAction SilentlyContinue).AllowTelemetry
-    if ($tel -eq 0) { $otimRoot.FindName("OptTelemetry").IsChecked = $true }
+$persRoot.FindName("BtnVfxMax").Add_Click({
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" "VisualFXSetting" 2
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop" "DragFullWindows" "0" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Desktop\WindowMetrics" "MinAnimate" "0" "String"
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "IconsOnly" 1
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "ListviewAlphaSelect" 0
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarAnimations" 0
+})
 
-    $cop = (Get-ItemProperty "HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot" -Name "TurnOffWindowsCopilot" -ErrorAction SilentlyContinue).TurnOffWindowsCopilot
-    if ($cop -eq 1) { $otimRoot.FindName("OptCopilotRecall").IsChecked = $true }
+$chkDarkMode.Add_Checked({
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" "AppsUseLightTheme" 0
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" "SystemUsesLightTheme" 0
+})
+$chkDarkMode.Add_Unchecked({
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" "AppsUseLightTheme" 1
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" "SystemUsesLightTheme" 1
+})
 
-    $bg = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" -Name "GlobalUserDisabled" -ErrorAction SilentlyContinue).GlobalUserDisabled
-    if ($bg -eq 1) { $otimRoot.FindName("OptBgApps").IsChecked = $true }
+$chkClassicMenu.Add_Checked({
+    $p = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"
+    if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }
+    Set-ItemProperty -Path $p -Name "(Default)" -Value "" -Force
+})
+$chkClassicMenu.Add_Unchecked({
+    $p = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
+    if (Test-Path $p) { Remove-Item -Path $p -Recurse -Force }
+})
 
-    $dvr = (Get-ItemProperty "HKCU:\System\GameConfigStore" -Name "GameDVR_Enabled" -ErrorAction SilentlyContinue).GameDVR_Enabled
-    if ($dvr -eq 0) { $otimRoot.FindName("OptGameDvr").IsChecked = $true }
+$chkVerboseBoot.Add_Checked({
+    Set-RegValueSafe "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" "VerboseStatus" 1
+    Set-RegValueSafe "HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl" "DisplayParameters" 1
+})
+$chkVerboseBoot.Add_Unchecked({
+    Set-RegValueSafe "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" "VerboseStatus" 0
+    Set-RegValueSafe "HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl" "DisplayParameters" 0
+})
 
-    $hags = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" -Name "HwSchMode" -ErrorAction SilentlyContinue).HwSchMode
-    if ($hags -eq 2) { $otimRoot.FindName("OptHags").IsChecked = $true }
+$chkNoMouseAcc.Add_Checked({
+    Set-RegValueSafe "HKCU:\Control Panel\Mouse" "MouseSpeed" "0" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Mouse" "MouseThreshold1" "0" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Mouse" "MouseThreshold2" "0" "String"
+})
+$chkNoMouseAcc.Add_Unchecked({
+    Set-RegValueSafe "HKCU:\Control Panel\Mouse" "MouseSpeed" "1" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Mouse" "MouseThreshold1" "6" "String"
+    Set-RegValueSafe "HKCU:\Control Panel\Mouse" "MouseThreshold2" "10" "String"
+})
 
-    $mpo = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\Dwm" -Name "OverlayTestMode" -ErrorAction SilentlyContinue).OverlayTestMode
-    if ($mpo -eq 5) { $otimRoot.FindName("OptDisableMpo").IsChecked = $true }
-}
-# ==============================================================================
-# SECAO 1: NORMAL (100% SEGURO)
-# ==============================================================================
+$chkShowExt.Add_Checked({    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "HideFileExt" 0 })
+$chkShowExt.Add_Unchecked({  Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "HideFileExt" 1 })
 
-Add-AcaoOtim "OptTempClean" "Limpeza de Temporarios" {
-    $pastas = @("$env:TEMP\*", "C:\Windows\Temp\*", "C:\Windows\Prefetch\*", "C:\Windows\SoftwareDistribution\Download\*")
-    foreach ($p in $pastas) {
-        Get-ChildItem -Path $p -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-    }
-} { } "Remove lixo acumulado ignorando com seguranca arquivos que estejam em uso pelo Windows."
+$chkShowHidden.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "Hidden" 1 })
+$chkShowHidden.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "Hidden" 2 })
 
-Add-AcaoOtim "OptDnsFlush" "Limpar Cache DNS" {
-    ipconfig /flushdns | Out-Null
-} { } "Renova o cache de enderecos de internet para corrigir sites lentos."
+$chkThisPC.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "LaunchTo" 1 })
+$chkThisPC.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "LaunchTo" 2 })
 
-Add-AcaoOtim "OptNtfsSsd" "Otimizacao NTFS no SSD" {
-    fsutil behavior set disablelastaccess 1 | Out-Null
-    fsutil behavior set disable8dot3 1 | Out-Null
-    $isSsd = (Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.MediaType -eq "SSD" })
-    if ($isSsd) { Optimize-Volume -DriveLetter C -ReTrim -ErrorAction SilentlyContinue }
-} {
-    fsutil behavior set disablelastaccess 0 | Out-Null
-    fsutil behavior set disable8dot3 0 | Out-Null
-} "Acelera leitura de pastas e aplica TRIM seguro se detectar SSD."
+$chkFastExp.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" "FolderType" "NotSpecified" "String" })
+$chkFastExp.Add_Unchecked({ Remove-ItemProperty -Path "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" -Name "FolderType" -ErrorAction SilentlyContinue })
 
-Add-AcaoOtim "OptStickyKeys" "Desativar Teclas de Aderencia" {
-    Set-RegOtim "HKCU:\Control Panel\Accessibility\StickyKeys" "Flags" "506" "String"
-    Set-RegOtim "HKCU:\Control Panel\Accessibility\ToggleKeys" "Flags" "58" "String"
-} {
-    Set-RegOtim "HKCU:\Control Panel\Accessibility\StickyKeys" "Flags" "510" "String"
-    Set-RegOtim "HKCU:\Control Panel\Accessibility\ToggleKeys" "Flags" "62" "String"
-} "Impede que o Windows minimize seu jogo se voce apertar Shift 5 vezes."
+$chkHideHomeGal.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" "System.IsPinnedToNameSpaceTree" 0 })
+$chkHideHomeGal.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" "System.IsPinnedToNameSpaceTree" 1 })
 
-Add-AcaoOtim "OptPreferIpv4" "Preferir IPv4 sobre IPv6" {
-    Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters" "DisabledComponents" 32
-} {
-    Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters" "DisabledComponents" 0
-} "Prioriza conexoes IPv4 mantendo IPv6 funcional para evitar engasgos de DNS."
+$chkTaskbarLeft.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarAl" 0 })
+$chkTaskbarLeft.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarAl" 1 })
 
-# ==============================================================================
-# SECAO 2: AMARELO (SE NECESSARIO - PRIVACIDADE, IA & SEGUNDO PLANO)
-# ==============================================================================
+$chkHideWidgets.Add_Checked({
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarDa" 0
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarMn" 0
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "ShowTaskViewButton" 0
+})
+$chkHideWidgets.Add_Unchecked({
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarDa" 1
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarMn" 1
+    Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "ShowTaskViewButton" 1
+})
 
-Add-AcaoOtim "OptHibernate" "Desativar Hibernacao" {
-    powercfg -h off | Out-Null
-} {
-    powercfg -h on | Out-Null
-} "Apaga o arquivo oculto hiberfil.sys e libera GBs no SSD (desativa a Inicializacao Rapida)."
+$chkEndTask.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" "TaskbarEndTask" 1 })
+$chkEndTask.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" "TaskbarEndTask" 0 })
 
-Add-AcaoOtim "OptTelemetry" "Cortar Telemetria e Propaganda" {
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection" "AllowTelemetry" 0
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo" "Enabled" 0
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "SubscribedContent-338388Enabled" 0
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "SystemPaneSuggestionsEnabled" 0
-} {
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection" "AllowTelemetry" 1
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo" "Enabled" 1
-} "Bloqueia coleta de telemetria e sugestoes de apps no Menu Iniciar."
+$persRoot.FindName("BtnRestartExplorer").Add_Click({
+    Stop-Process -Name "explorer" -Force -ErrorAction SilentlyContinue
+    Start-Process "explorer.exe"
+})
 
-Add-AcaoOtim "OptActivityHist" "Desativar Historico de Atividades" {
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" "EnableActivityFeed" 0
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" "PublishUserActivities" 0
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" "UploadUserActivities" 0
-} {
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" "EnableActivityFeed" 1
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" "PublishUserActivities" 1
-} "Impede o Windows de registrar historico de apps e arquivos abertos."
+$persRoot.FindName("BtnVfxEquil").ToolTip = "Desativa animacoes pesadas de janela, mas preserva fontes suaves (ClearType) e miniaturas."
+$chkNoMouseAcc.ToolTip                    = "Desliga o 'Aprimorar precisao do ponteiro' do Windows para resposta linear 1:1 em jogos."
+$chkClassicMenu.ToolTip                   = "Restaura o menu completo do botao direito no Windows 11 sem precisar clicar em 'Mostrar mais opcoes'."
+$chkEndTask.ToolTip                       = "Habilita o botao 'Finalizar Tarefa' direto no menu do botao direito da Barra de Tarefas do Windows 11."
 
-Add-AcaoOtim "OptCopilotRecall" "Bloquear Copilot e Recall (IA)" {
-    Set-RegOtim "HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot" "TurnOffWindowsCopilot" 1
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot" "TurnOffWindowsCopilot" 1
-    Set-RegOtim "HKCU:\Software\Policies\Microsoft\Windows\WindowsAI" "DisableAIDataAnalysis" 1
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI" "DisableAIDataAnalysis" 1
-} {
-    Set-RegOtim "HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot" "TurnOffWindowsCopilot" 0
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot" "TurnOffWindowsCopilot" 0
-    Set-RegOtim "HKCU:\Software\Policies\Microsoft\Windows\WindowsAI" "DisableAIDataAnalysis" 0
-} "Desativa Copilot e capturas de IA em segundo plano para poupar RAM."
-
-Add-AcaoOtim "OptLocation" "Desativar Rastreamento de Localizacao" {
-    Set-RegOtim "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location" "Value" "Deny" "String"
-} {
-    Set-RegOtim "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location" "Value" "Allow" "String"
-} "Impede o Windows e aplicativos de rastrearem sua localizacao geografica."
-
-Add-AcaoOtim "OptWer" "Desativar Relatorios de Erros (WER)" {
-    Set-RegOtim "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting" "Disabled" 1
-} {
-    Set-RegOtim "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting" "Disabled" 0
-} "Evita travamentos ao fechar programas que falharam."
-
-Add-AcaoOtim "OptStorageSense" "Desativar Sensor de Armazenamento" {
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy" "01" 0
-} {
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy" "01" 1
-} "Impede varreduras automaticas de disco em segundo plano enquanto voce joga."
-
-Add-AcaoOtim "OptBgApps" "Bloquear Apps e Edge em 2o Plano" {
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" "GlobalUserDisabled" 1
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsRunInBackground" 2
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Edge" "BackgroundModeEnabled" 0
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Edge" "StartupBoostEnabled" 0
-} {
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" "GlobalUserDisabled" 0
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsRunInBackground" 0
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Edge" "BackgroundModeEnabled" 1
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Edge" "StartupBoostEnabled" 1
-} "Impede apps da Store e o Microsoft Edge de ficarem abertos ocultos consumindo RAM."
-
-Add-AcaoOtim "OptDeliveryP2P" "Desativar Entrega Otimizada P2P" {
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization" "DODownloadMode" 0
-} {
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization" "DODownloadMode" 1
-} "Impede o Windows de usar seu upload para distribuir atualizacoes na internet (evita picos de ping)."
-
-Add-AcaoOtim "OptRemoteAssist" "Desativar Assistencia Remota" {
-    Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance" "fAllowToGetHelp" 0
-} {
-    Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance" "fAllowToGetHelp" 1
-} "Fecha recursos legados de ajuda remota e poupa memoria."
-
-Add-AcaoOtim "OptNotifTips" "Cortar Dicas e Anuncios Tela Bloqueio" {
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "RotatingLockScreenOverlayEnabled" 0
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "SubscribedContent-338389Enabled" 0
-} {
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "RotatingLockScreenOverlayEnabled" 1
-    Set-RegOtim "HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" "SubscribedContent-338389Enabled" 1
-} "Remove dicas, propagandas e sugestoes da Tela de Bloqueio."
-
-Add-AcaoOtim "OptSearchIdx" "Desativar Indexacao de Pesquisa" {
-    Stop-Service "WSearch" -Force -ErrorAction SilentlyContinue
-    Set-Service "WSearch" -StartupType Disabled -ErrorAction SilentlyContinue
-} {
-    Set-Service "WSearch" -StartupType Automatic -ErrorAction SilentlyContinue
-    Start-Service "WSearch" -ErrorAction SilentlyContinue
-} "Desliga o servico Windows Search para eliminar picos de 100% de disco."
-
-Add-AcaoOtim "OptServices" "Otimizar Servicos Secundarios" {
-    $servicosAlvo = @("DiagTrack", "dmwappushservice", "Fax", "MapsBroker", "RetailDemo", "RemoteRegistry")
-    foreach ($svc in $servicosAlvo) {
-        Stop-Service $svc -Force -ErrorAction SilentlyContinue
-        Set-Service $svc -StartupType Disabled -ErrorAction SilentlyContinue
-    }
-} {
-    $servicosAlvo = @("DiagTrack", "dmwappushservice", "Fax", "MapsBroker")
-    foreach ($svc in $servicosAlvo) {
-        Set-Service $svc -StartupType Manual -ErrorAction SilentlyContinue
-    }
-} "Desativa telemetria, Fax e mapas offline preservando Wi-Fi, Audio, Xbox Login e Impressora."
-# ==============================================================================
-# SECAO 3: LARANJA / VERMELHO / HIBRIDO (REDE, GPU & EMULADORES)
-# ==============================================================================
-
-Add-AcaoOtim "OptNetPower" "Rede sem Economia de Energia + Desativar Teredo" {
-    netsh interface teredo set state disabled | Out-Null
-    Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object {
-        Disable-NetAdapterPowerManagement -Name $_.Name -ErrorAction SilentlyContinue
-    }
-} {
-    netsh interface teredo set state default | Out-Null
-    Get-NetAdapter -Physical -ErrorAction SilentlyContinue | ForEach-Object {
-        Enable-NetAdapterPowerManagement -Name $_.Name -ErrorAction SilentlyContinue
-    }
-} "Evita picos de ping desligando economia de energia do adaptador de rede e tuneis Teredo (aumenta consumo em notebooks)."
-
-Add-AcaoOtim "OptGameDvr" "Desativar Game DVR e Gravacao Xbox" {
-    Set-RegOtim "HKCU:\System\GameConfigStore" "GameDVR_Enabled" 0
-    Set-RegOtim "HKCU:\System\GameConfigStore" "GameDVR_FSEBehaviorMode" 2
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR" "AllowGameDVR" 0
-} {
-    Set-RegOtim "HKCU:\System\GameConfigStore" "GameDVR_Enabled" 1
-    Set-RegOtim "HKCU:\System\GameConfigStore" "GameDVR_FSEBehaviorMode" 0
-    Set-RegOtim "HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR" "AllowGameDVR" 1
-} "Aumenta estabilidade de FPS e reduz input lag (desativa gravacao automatica de clipes da Xbox Game Bar)."
-
-Add-AcaoOtim "OptHags" "Agendamento de GPU por Hardware (HAGS)" {
-    Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" "HwSchMode" 2
-} {
-    Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" "HwSchMode" 1
-} "Transfere fila de renderizacao direto para a GPU (recomendado para GTX 10 / RTX / RX 5000+)."
-
-Add-AcaoOtim "OptDisableMpo" "Desativar Multi-Plane Overlay (MPO)" {
-    Set-RegOtim "HKLM:\SOFTWARE\Microsoft\Windows\Dwm" "OverlayTestMode" 5
-} {
-    Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\Dwm" -Name "OverlayTestMode" -ErrorAction SilentlyContinue
-} "Corrige piscadas de tela, tela preta e stuttering em placas NVIDIA e AMD."
-
-Add-AcaoOtim "OptNagle" "Algoritmo de Nagle (TCPNoDelay)" {
-    $ifaces = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces" -ErrorAction SilentlyContinue
-    foreach ($if in $ifaces) {
-        Set-ItemProperty -Path $if.PSPath -Name "TcpAckFrequency" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
-        Set-ItemProperty -Path $if.PSPath -Name "TCPNoDelay" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
-    }
-} {
-    $ifaces = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces" -ErrorAction SilentlyContinue
-    foreach ($if in $ifaces) {
-        Remove-ItemProperty -Path $if.PSPath -Name "TcpAckFrequency" -ErrorAction SilentlyContinue
-        Remove-ItemProperty -Path $if.PSPath -Name "TCPNoDelay" -ErrorAction SilentlyContinue
-    }
-} "Envia pacotes de rede imediatamente sem aguardar acumulo, reduzindo latencia em jogos online."
-
-Add-AcaoOtim "OptSvcHost" "Agrupar Processos SvcHost pela RAM Real" {
-    $ramBytes = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).TotalPhysicalMemory
-    $ramGB = [math]::Round($ramBytes / 1GB)
-    if ($ramGB -ge 8) {
-        $ramKB = [uint32]($ramGB * 1024 * 1024)
-        Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Control" "SvcHostSplitThresholdInKB" $ramKB
-    }
-} {
-    Set-RegOtim "HKLM:\SYSTEM\CurrentControlSet\Control" "SvcHostSplitThresholdInKB" 3670016
-} "Safeguard ativo: so agrupa servicos se houver 8 GB+ de RAM, reduzindo drasticamente processos no Gerenciador."
-
-Add-AcaoOtim "OptEmulators" "Prioridade Alta + GPU Dedicada para Emuladores" {
-    $exes = @("HD-Player.exe", "Bluestacks.exe", "dnplayer.exe")
-    foreach ($e in $exes) {
-        Set-RegOtim "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$e\PerfOptions" "CpuPriorityClass" 3
-    }
-    $caminhosGpu = @(
-        "C:\Program Files\BlueStacks_nxt\HD-Player.exe",
-        "C:\Program Files\BlueStacks\HD-Player.exe",
-        "C:\Program Files\LDPlayer\LDPlayer9\dnplayer.exe"
-    )
-    foreach ($c in $caminhosGpu) {
-        if (Test-Path $c) {
-            Set-RegOtim "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences" $c "GpuPreference=2;" "String"
-        }
-    }
-} {
-    $exes = @("HD-Player.exe", "Bluestacks.exe", "dnplayer.exe")
-    foreach ($e in $exes) {
-        Remove-Item -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$e" -Recurse -Force -ErrorAction SilentlyContinue
-    }
-} "Forca prioridade alta de CPU e placa de video dedicada no Registro para BlueStacks e LDPlayer."
-
-Ler-EstadoOtimizar
+Ler-EstadoPersonalizar
