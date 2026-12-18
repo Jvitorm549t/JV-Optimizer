@@ -272,7 +272,7 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
                                 <Setter TargetName="Track" Property="Background" Value="#00008B"/>
                                 <Setter TargetName="Track" Property="BorderBrush" Value="#60A5FA"/>
                                 <Setter TargetName="Thumb" Property="Fill" Value="White"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment="Right"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
