@@ -42,7 +42,7 @@ function Enable-NetAdapterPowerManagement { param($Name, $ErrorAction) Add-Audit
 function Remove-AppxPackage { param([switch]$AllUsers, $Package, $ErrorAction) Add-Audit "FileSystem" "Remove-AppxPackage $Package" }
 function Remove-AppxProvisionedPackage { param([switch]$Online, $PackageName, $ErrorAction) Add-Audit "FileSystem" "Remove-Provisioned $PackageName" }
 # 2. BAIXA O run.ps1 DO GITHUB SEM EXECUTAR O ShowDialog() BLOQUEANTE
-$repoUrl = "https://githubusercontent.com"
+$repoUrl = "https://raw.githubusercontent.com/Jvitorm549t/JV-Optimizer/refs/heads/main"
 $swBoot = [System.Diagnostics.Stopwatch]::StartNew()
 
 Write-Host "[1/4] Baixando e carregando run.ps1 + 11 modulos..." -ForegroundColor Yellow
