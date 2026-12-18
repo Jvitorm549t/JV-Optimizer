@@ -100,7 +100,7 @@ function Carregar-DadosAbaInfo {
     $gridSinais.Children.Clear()
     $panelDrivers.Children.Clear()
 
-    $dispositivosErro = Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object { $_.ConfigManagerErrorCode -ne 0 }
+ $dispositivosErro = Get-CimInstance Win32_PnPEntity -Filter "ConfigManagerErrorCode != 0" -ErrorAction SilentlyContinue
     if ($dispositivosErro) {
         $boxAlerta.Visibility = "Visible"
         $listaNomes = ($dispositivosErro | ForEach-Object { "• $($_.Name) (Codigo: $($_.ConfigManagerErrorCode))" }) -join "`n"
