@@ -155,6 +155,7 @@ $splashWin.Close()
 $global:IdiomaAtual = "PT"
 $global:AcoesOtimizar = @()
 $global:AcoesDesempenho = @()
+$global:AcoesSemAdmin = @()
 
 $global:Traducoes = @{
     "PT" = @{
@@ -173,6 +174,7 @@ $global:Traducoes = @{
         TabUpdates        = "Atualizacoes"
         TabFerramentas    = "Ferramentas"
         TabInfo           = "Info"
+        TabSemAdmin       = "Sem Admin"
         ChkRestore        = "Criar Ponto de Restauracao antes (Recomendado)"
         ChkDelKey         = "Remover chave jv_auth.key deste PC ao fechar"
         BtnSaveProf       = "Salvar Perfil"
@@ -180,7 +182,7 @@ $global:Traducoes = @{
         BtnUndo           = "Reverter Selecionados"
         BtnOptimize       = "OTIMIZAR AGORA"
         StatusPronto      = "Sistema ativo e pronto (Modo Administrador)."
-        StatusNoAdmin     = "AVISO: Sem permissao de Admin (Modo Somente Leitura ativado)."
+        StatusNoAdmin     = "MODO SEM ADMIN: Aba 'Sem Admin' liberada para ajustes seguros!"
         SettingsTitle     = "Configuracoes do JV Optimizer"
         SettingsEmpty     = "Nenhuma configuracao adicional disponivel nesta versao DEV. Use o botao abaixo ou pressione ESC para voltar."
         BtnBack           = "Voltar (ESC)"
@@ -202,6 +204,7 @@ $global:Traducoes = @{
         TabUpdates        = "Updates"
         TabFerramentas    = "Tools"
         TabInfo           = "Info"
+        TabSemAdmin       = "No Admin"
         ChkRestore        = "Create Restore Point first (Recommended)"
         ChkDelKey         = "Remove jv_auth.key from this PC on exit"
         BtnSaveProf       = "Save Profile"
@@ -209,14 +212,13 @@ $global:Traducoes = @{
         BtnUndo           = "Undo Selected"
         BtnOptimize       = "OPTIMIZE NOW"
         StatusPronto      = "System active and ready (Administrator Mode)."
-        StatusNoAdmin     = "WARNING: Running without Admin rights (Read-Only Mode active)."
+        StatusNoAdmin     = "NO-ADMIN MODE: 'No Admin' tab unlocked for safe user tweaks!"
         SettingsTitle     = "JV Optimizer Settings"
         SettingsEmpty     = "No additional settings available in this DEV build. Click below or press ESC to return."
         BtnBack           = "Back (ESC)"
         ErroModulo        = "ERROR: MODULE {0} NOT DETECTED"
     }
 }
-
 $workArea = [System.Windows.SystemParameters]::WorkArea
 $winWidth  = [math]::Min(1180, [math]::Max(940, [math]::Round($workArea.Width * 0.88)))
 $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height * 0.86)))
@@ -280,7 +282,7 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
                                 <Setter TargetName="Track" Property="Background" Value="#00008B"/>
                                 <Setter TargetName="Track" Property="BorderBrush" Value="#60A5FA"/>
                                 <Setter TargetName="Thumb" Property="Fill" Value="White"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment="Right"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -419,6 +421,7 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
                 <TabItem Name="TabUpdates" Header="Atualizacoes"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridUpdates"/></ScrollViewer></TabItem>
                 <TabItem Name="TabFerramentas" Header="Ferramentas"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridFerramentas"/></ScrollViewer></TabItem>
                 <TabItem Name="TabInfo" Header="Info"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridInfo"/></ScrollViewer></TabItem>
+                <TabItem Name="TabSemAdmin" Header="Sem Admin" Visibility="Collapsed"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridSemAdmin"/></ScrollViewer></TabItem>
             </TabControl>
 
             <Border Grid.Row="1" Grid.RowSpan="2" Name="OverlaySettings" Background="#121621" Visibility="Collapsed" Padding="24">
@@ -479,6 +482,9 @@ if (-not $global:IsAdmin) {
     $dotStatus.Fill = "#FACC15"
     $global:Window.FindName("BtnOptimize").IsEnabled = $false
     $global:Window.FindName("BtnUndo").IsEnabled = $false
+    $tabSemAdm = $global:Window.FindName("TabSemAdmin")
+    $tabSemAdm.Visibility = "Visible"
+    $tabSemAdm.IsSelected = $true
 }
 
 $titleBar.Add_MouseLeftButtonDown({ $global:Window.DragMove() })
@@ -519,7 +525,8 @@ $modulosMapa = @(
     @{ NomeArquivo = "tab_bloat.ps1";        GridName = "GridBloat" },
     @{ NomeArquivo = "tab_updates.ps1";      GridName = "GridUpdates" },
     @{ NomeArquivo = "tab_ferramentas.ps1";  GridName = "GridFerramentas" },
-    @{ NomeArquivo = "tab_info.ps1";         GridName = "GridInfo" }
+    @{ NomeArquivo = "tab_info.ps1";         GridName = "GridInfo" },
+    @{ NomeArquivo = "tab_sem_admin.ps1";    GridName = "GridSemAdmin" }
 )
 
 $global:CallbacksIdiomaModulos = @()
@@ -533,16 +540,18 @@ foreach ($mod in $modulosMapa) {
         Invoke-Expression $codigoModulo
     } catch {
         Write-LogTerminal "[AVISO] $($mod.NomeArquivo): $($_.Exception.Message)" "DarkGray"
-        $tbErro = New-Object System.Windows.Controls.TextBlock
-        $tbErro.Tag = $mod.NomeArquivo.ToUpper()
-        $tbErro.Text = "ERRO: MODULO $($mod.NomeArquivo.ToUpper()) NAO DETECTADO"
-        $tbErro.Foreground = "#F87171"
-        $tbErro.FontWeight = "Bold"
-        $tbErro.FontSize = 14
-        $tbErro.HorizontalAlignment = "Center"
-        $tbErro.VerticalAlignment = "Center"
-        $tbErro.Margin = "0,60,0,0"
-        $gridAlvo.Children.Add($tbErro) | Out-Null
+        if ($gridAlvo.Children.Count -eq 0) {
+            $tbErro = New-Object System.Windows.Controls.TextBlock
+            $tbErro.Tag = $mod.NomeArquivo.ToUpper()
+            $tbErro.Text = "ERRO: MODULO $($mod.NomeArquivo.ToUpper()) NAO DETECTADO"
+            $tbErro.Foreground = "#F87171"
+            $tbErro.FontWeight = "Bold"
+            $tbErro.FontSize = 14
+            $tbErro.HorizontalAlignment = "Center"
+            $tbErro.VerticalAlignment = "Center"
+            $tbErro.Margin = "0,60,0,0"
+            $gridAlvo.Children.Add($tbErro) | Out-Null
+        }
     }
 }
 function Executar-LoteAcoes([bool]$modoUndo) {
@@ -616,29 +625,30 @@ function Atualizar-IdiomaGlobal([string]$lang) {
     $global:IdiomaAtual = $lang
     $t = $global:Traducoes[$lang]
     $txtSearchHint.Text = $t.SearchPlaceholder
-    $global:Window.FindName("TxtLegNormal").Text   = $t.LegNormal
-    $global:Window.FindName("TxtLegAmarelo").Text  = $t.LegAmarelo
-    $global:Window.FindName("TxtLegLaranja").Text  = $t.LegLaranja
-    $global:Window.FindName("TxtLegVermelho").Text = $t.LegVermelho
-    $global:Window.FindName("TabAuto").Header      = $t.TabAuto
-    $global:Window.FindName("TabOtimizar").Header  = $t.TabOtimizar
-    $global:Window.FindName("TabDesempenho").Header = $t.TabDesempenho
-    $global:Window.FindName("TabEnergia").Header   = $t.TabEnergia
+    $global:Window.FindName("TxtLegNormal").Text      = $t.LegNormal
+    $global:Window.FindName("TxtLegAmarelo").Text     = $t.LegAmarelo
+    $global:Window.FindName("TxtLegLaranja").Text     = $t.LegLaranja
+    $global:Window.FindName("TxtLegVermelho").Text    = $t.LegVermelho
+    $global:Window.FindName("TabAuto").Header         = $t.TabAuto
+    $global:Window.FindName("TabOtimizar").Header     = $t.TabOtimizar
+    $global:Window.FindName("TabDesempenho").Header   = $t.TabDesempenho
+    $global:Window.FindName("TabEnergia").Header      = $t.TabEnergia
     $global:Window.FindName("TabPersonalizar").Header = $t.TabPersonalizar
-    $global:Window.FindName("TabApps").Header      = $t.TabApps
-    $global:Window.FindName("TabBloat").Header     = $t.TabBloat
-    $global:Window.FindName("TabUpdates").Header   = $t.TabUpdates
-    $global:Window.FindName("TabFerramentas").Header = $t.TabFerramentas
-    $global:Window.FindName("TabInfo").Header      = $t.TabInfo
-    $global:Window.FindName("ChkRestore").Content  = $t.ChkRestore
-    $global:Window.FindName("ChkDelKey").Content   = $t.ChkDelKey
-    $global:Window.FindName("BtnSaveProf").Content = $t.BtnSaveProf
-    $global:Window.FindName("BtnLoadProf").Content = $t.BtnLoadProf
-    $global:Window.FindName("BtnUndo").Content     = $t.BtnUndo
-    $global:Window.FindName("BtnOptimize").Content = $t.BtnOptimize
+    $global:Window.FindName("TabApps").Header         = $t.TabApps
+    $global:Window.FindName("TabBloat").Header        = $t.TabBloat
+    $global:Window.FindName("TabUpdates").Header      = $t.TabUpdates
+    $global:Window.FindName("TabFerramentas").Header  = $t.TabFerramentas
+    $global:Window.FindName("TabInfo").Header         = $t.TabInfo
+    $global:Window.FindName("TabSemAdmin").Header     = $t.TabSemAdmin
+    $global:Window.FindName("ChkRestore").Content     = $t.ChkRestore
+    $global:Window.FindName("ChkDelKey").Content      = $t.ChkDelKey
+    $global:Window.FindName("BtnSaveProf").Content    = $t.BtnSaveProf
+    $global:Window.FindName("BtnLoadProf").Content    = $t.BtnLoadProf
+    $global:Window.FindName("BtnUndo").Content        = $t.BtnUndo
+    $global:Window.FindName("BtnOptimize").Content    = $t.BtnOptimize
     $txtStatus.Text = if ($global:IsAdmin) { $t.StatusPronto } else { $t.StatusNoAdmin }
-    $global:Window.FindName("TxtSettingsTitle").Text = $t.SettingsTitle
-    $global:Window.FindName("TxtSettingsEmpty").Text = $t.SettingsEmpty
+    $global:Window.FindName("TxtSettingsTitle").Text  = $t.SettingsTitle
+    $global:Window.FindName("TxtSettingsEmpty").Text  = $t.SettingsEmpty
     $btnCloseSettings.Content = $t.BtnBack
 
     foreach ($mod in $modulosMapa) {
