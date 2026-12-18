@@ -8,7 +8,20 @@ $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
 [xml]$ferrXaml = @"
 <StackPanel xmlns="$u1" xmlns:x="$u2" Margin="4">
 
-    <TextBlock Text="REPARO PROFUNDO DO WINDOWS &amp; REDE (1 CLIQUE)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+    <TextBlock Text="CENTRAL DE ATALHOS RAPIDOS DO WINDOWS &amp; HARDWARE (1 CLIQUE)" Foreground="#4ADE80" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+    <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
+    <WrapPanel Margin="0,0,0,16">
+        <Button Name="BtnSetDisplay" Content="Tela &amp; Hz (Resolucao)" Background="#00008B" BorderBrush="#60A5FA" Margin="0,0,8,8"/>
+        <Button Name="BtnSetGpu" Content="GPU &amp; Elementos Graficos" Background="#00008B" BorderBrush="#60A5FA" Margin="0,0,8,8"/>
+        <Button Name="BtnSetSound" Content="Som &amp; Microfone" Margin="0,0,8,8"/>
+        <Button Name="BtnSetNet" Content="Adaptadores de Rede" Margin="0,0,8,8"/>
+        <Button Name="BtnSetStartup" Content="Apps de Inicializacao" Margin="0,0,8,8"/>
+        <Button Name="BtnSetGameMode" Content="Modo de Jogo Windows" Margin="0,0,8,8"/>
+        <Button Name="BtnSetStorage" Content="Armazenamento &amp; Disco" Margin="0,0,8,8"/>
+        <Button Name="BtnSetPower" Content="Opcoes de Energia (Painel)" Margin="0,0,8,8"/>
+    </WrapPanel>
+
+    <TextBlock Text="REPARO PROFUNDO DO WINDOWS &amp; REDE (ADMIN)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
     <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
     <WrapPanel Margin="0,0,0,16">
         <Button Name="BtnToolSfc" Content="Reparar Arquivos do Sistema (SFC /SCANNOW)" Margin="0,0,8,8"/>
@@ -26,7 +39,7 @@ $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
         <Button Name="BtnToolCrystal" Content="CrystalDiskInfo (Saude &amp; Temp do SSD)" Margin="0,0,8,8"/>
     </WrapPanel>
 
-    <TextBlock Text="ATALHOS RAPIDOS DE DIAGNOSTICO DO SISTEMA" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
+    <TextBlock Text="CONSOLES AVANCADOS &amp; DIAGNOSTICO DO SISTEMA" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
     <Border Background="#232C42" Height="1" Margin="0,0,0,8"/>
     <WrapPanel Margin="0,0,0,10">
         <Button Name="BtnToolCleanmgr" Content="Limpeza de Disco Windows (cleanmgr)" Background="#1E2538" Margin="0,0,8,8"/>
@@ -41,6 +54,16 @@ $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
 $ferrReader = New-Object System.Xml.XmlNodeReader $ferrXaml
 $ferrRoot = [Windows.Markup.XamlReader]::Load($ferrReader)
 $gridAlvo.Children.Add($ferrRoot) | Out-Null
+
+# Atalhos Rapidos do Windows & Hardware (funcionam com ou sem Admin)
+$ferrRoot.FindName("BtnSetDisplay").Add_Click({  Start-Process "ms-settings:display" })
+$ferrRoot.FindName("BtnSetGpu").Add_Click({      Start-Process "ms-settings:display-advancedgraphics" })
+$ferrRoot.FindName("BtnSetSound").Add_Click({    Start-Process "ms-settings:sound" })
+$ferrRoot.FindName("BtnSetNet").Add_Click({      Start-Process "ncpa.cpl" })
+$ferrRoot.FindName("BtnSetStartup").Add_Click({  Start-Process "ms-settings:startupapps" })
+$ferrRoot.FindName("BtnSetGameMode").Add_Click({ Start-Process "ms-settings:gaming-gamemode" })
+$ferrRoot.FindName("BtnSetStorage").Add_Click({  Start-Process "ms-settings:storagesense" })
+$ferrRoot.FindName("BtnSetPower").Add_Click({    Start-Process "powercfg.cpl" })
 
 function Executar-ComandoTerminal([string]$titulo, [string]$comandoCmd) {
     $txtStatus.Text = "Executando: $titulo (acompanhe na janela aberta)..."
