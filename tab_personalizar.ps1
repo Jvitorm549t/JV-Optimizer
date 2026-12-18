@@ -31,6 +31,8 @@ $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
         <CheckBox Name="ChkShowExt" Foreground="#F1F5F9" Content="Mostrar Extensoes de Arquivos (.exe, .ps1, .zip)" Margin="0,6"/>
         <CheckBox Name="ChkShowHidden" Foreground="#F1F5F9" Content="Mostrar Arquivos e Pastas Ocultas" Margin="0,6"/>
         <CheckBox Name="ChkThisPC" Foreground="#F1F5F9" Content="Abrir Explorador de Arquivos direto em 'Este Computador'" Margin="0,6"/>
+        <CheckBox Name="ChkFastExplorer" Foreground="#F1F5F9" Content="Explorador de Arquivos Instantaneo (Desativar descoberta automatica de pasta)" Margin="0,6"/>
+        <CheckBox Name="ChkHideHomeGallery" Foreground="#F1F5F9" Content="Ocultar Abas 'Inicio' e 'Galeria' no Explorador (Windows 11)" Margin="0,6"/>
     </StackPanel>
 
     <TextBlock Name="SecTaskbar" Text="BARRA DE TAREFAS (WINDOWS 11)" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,4"/>
@@ -38,6 +40,7 @@ $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
     <StackPanel Margin="0,0,0,14">
         <CheckBox Name="ChkTaskbarLeft" Foreground="#F1F5F9" Content="Alinhar Icones da Barra de Tarefas a Esquerda" Margin="0,4"/>
         <CheckBox Name="ChkHideWidgets" Foreground="#F1F5F9" Content="Ocultar Widgets, Chat e Visao de Tarefas da Barra" Margin="0,6"/>
+        <CheckBox Name="ChkEndTask" Foreground="#F1F5F9" Content="Ativar 'Finalizar Tarefa' ao clicar com botao direito na Barra de Tarefas (Win 11)" Margin="0,6"/>
     </StackPanel>
 
     <WrapPanel Margin="0,4,0,10">
@@ -56,8 +59,11 @@ $chkNoMouseAcc  = $persRoot.FindName("ChkNoMouseAccel")
 $chkShowExt     = $persRoot.FindName("ChkShowExt")
 $chkShowHidden  = $persRoot.FindName("ChkShowHidden")
 $chkThisPC      = $persRoot.FindName("ChkThisPC")
+$chkFastExp     = $persRoot.FindName("ChkFastExplorer")
+$chkHideHomeGal = $persRoot.FindName("ChkHideHomeGallery")
 $chkTaskbarLeft = $persRoot.FindName("ChkTaskbarLeft")
 $chkHideWidgets = $persRoot.FindName("ChkHideWidgets")
+$chkEndTask     = $persRoot.FindName("ChkEndTask")
 
 function Set-RegValueSafe([string]$path, [string]$name, $value, [string]$type = "DWord") {
     if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
@@ -86,11 +92,17 @@ function Ler-EstadoPersonalizar {
     $launch = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "LaunchTo" -ErrorAction SilentlyContinue).LaunchTo
     $chkThisPC.IsChecked = ($launch -eq 1)
 
+    $ft = (Get-ItemProperty "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" -Name "FolderType" -ErrorAction SilentlyContinue).FolderType
+    $chkFastExp.IsChecked = ($ft -eq "NotSpecified")
+
     $al = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -ErrorAction SilentlyContinue).TaskbarAl
     $chkTaskbarLeft.IsChecked = ($al -eq 0)
 
     $da = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarDa" -ErrorAction SilentlyContinue).TaskbarDa
     $chkHideWidgets.IsChecked = ($da -eq 0)
+
+    $et = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" -Name "TaskbarEndTask" -ErrorAction SilentlyContinue).TaskbarEndTask
+    $chkEndTask.IsChecked = ($et -eq 1)
 }
 $persRoot.FindName("BtnVfxBonito").Add_Click({
     Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" "VisualFXSetting" 1
@@ -139,6 +151,7 @@ $chkClassicMenu.Add_Unchecked({
     $p = "HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
     if (Test-Path $p) { Remove-Item -Path $p -Recurse -Force }
 })
+
 $chkVerboseBoot.Add_Checked({
     Set-RegValueSafe "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" "VerboseStatus" 1
     Set-RegValueSafe "HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl" "DisplayParameters" 1
@@ -168,6 +181,12 @@ $chkShowHidden.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Window
 $chkThisPC.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "LaunchTo" 1 })
 $chkThisPC.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "LaunchTo" 2 })
 
+$chkFastExp.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" "FolderType" "NotSpecified" "String" })
+$chkFastExp.Add_Unchecked({ Remove-ItemProperty -Path "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" -Name "FolderType" -ErrorAction SilentlyContinue })
+
+$chkHideHomeGal.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" "System.IsPinnedToNameSpaceTree" 0 })
+$chkHideHomeGal.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" "System.IsPinnedToNameSpaceTree" 1 })
+
 $chkTaskbarLeft.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarAl" 0 })
 $chkTaskbarLeft.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarAl" 1 })
 
@@ -182,6 +201,9 @@ $chkHideWidgets.Add_Unchecked({
     Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "ShowTaskViewButton" 1
 })
 
+$chkEndTask.Add_Checked({   Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" "TaskbarEndTask" 1 })
+$chkEndTask.Add_Unchecked({ Set-RegValueSafe "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings" "TaskbarEndTask" 0 })
+
 $persRoot.FindName("BtnRestartExplorer").Add_Click({
     Stop-Process -Name "explorer" -Force -ErrorAction SilentlyContinue
     Start-Process "explorer.exe"
@@ -190,5 +212,6 @@ $persRoot.FindName("BtnRestartExplorer").Add_Click({
 $persRoot.FindName("BtnVfxEquil").ToolTip = "Desativa animacoes pesadas de janela, mas preserva fontes suaves (ClearType) e miniaturas."
 $chkNoMouseAcc.ToolTip                    = "Desliga o 'Aprimorar precisao do ponteiro' do Windows para resposta linear 1:1 em jogos."
 $chkClassicMenu.ToolTip                   = "Restaura o menu completo do botao direito no Windows 11 sem precisar clicar em 'Mostrar mais opcoes'."
+$chkEndTask.ToolTip                       = "Habilita o botao 'Finalizar Tarefa' direto no menu do botao direito da Barra de Tarefas do Windows 11."
 
 Ler-EstadoPersonalizar
