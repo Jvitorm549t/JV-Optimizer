@@ -1,11 +1,11 @@
 # ==============================================================================
-# JV OPTIMIZER [DEV7] - ARQUIVO PRINCIPAL MODULAR (run.ps1)
+# JV OPTIMIZER [DEV8] - ARQUIVO PRINCIPAL MODULAR (run.ps1)
 # ==============================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Clear-Host
 
-$versaoAtual = "DEV7"
+$versaoAtual = "DEV8"
 $repoBaseUrl = "https://raw.githubusercontent.com/Jvitorm549t/JV-Optimizer/refs/heads/main"
 
 # 1. LOGO ASCII "JV OPTIMIZER" ALTO E ALINHADO NO TERMINAL
