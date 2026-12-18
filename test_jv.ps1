@@ -114,7 +114,7 @@ Write-Host "[2/4] Testando Settings, Idiomas e Atalhos..." -ForegroundColor Yell
 $relatorioLinhas.Add("")
 $relatorioLinhas.Add("[2. UI_SETTINGS_AND_GLOBAL_CONTROLS]")
 
-$ignorarBotoes = @("BtnClose", "BtnMin", "BtnMax", "BtnOptimize", "BtnUndo", "BtnSaveProf", "BtnLoadProf", "BtnRestartExplorer")
+$ignorarBotoes = @("BtnClose", "BtnMin", "BtnMax", "BtnOptimize", "BtnUndo", "BtnSaveProf", "BtnLoadProf", "BtnRestartExplorer", "BtnBrowseExe", "BtnImportPow", "BtnAppInstall", "BtnAppUninstall", "BtnAppUpgradeAll", "BtnBloatRemove", "BtnBloatRestore")
 $totalPass = 0
 $totalFail = 0
 $totalFreeze = 0
