@@ -10,17 +10,25 @@ $repoBaseUrl = "https://raw.githubusercontent.com/Jvitorm549t/JV-Optimizer/refs/
 
 # 1. LOGO ASCII "JV OPTIMIZER" ALTO E ALINHADO NO TERMINAL
 $asciiLogo = @"
-     ____.____   ____   ________          __  .__        .__                     
-
-    |    |\   \ /   /   \_____  \ _______/  |_|__| _____ |__|_______ ___________ 
-    |    | \   Y   /     /   |   \\____ \   __\  |/     \|  \___   // __ \_  __ \
-/\__|    |  \     /     /    |    \  |_> >  | |  |  Y Y  \  |/    /\  ___/|  | \/
-\________|   \___/      \_______  /   __/|__| |__|__|_|  /__/_____ \\___  >__|   
-                                \/|__|                 \/         \/    \/       
-                      ======================================
-                           JV OPTIMIZER  [$versaoAtual]
-                           Windows System Utility
-                      ======================================
+       JJJJJJJJJJJ VVVVVVVV           VVVVVVVV
+       J:::::::::J V::::::V           V::::::V
+       J:::::::::J V::::::V           V::::::V
+       JJ:::::::JJ V::::::V           V::::::V
+         J:::::J    V:::::V           V:::::V 
+         J:::::J     V:::::V         V:::::V  
+         J:::::J      V:::::V       V:::::V   
+         J:::::j       V:::::V     V:::::V    
+         J:::::J        V:::::V   V:::::V     
+ JJJJJJJ J:::::J         V:::::V V:::::V      
+ J:::::J J:::::J          V:::::V:::::V       
+ J::::::J::::::J           V:::::::::V        
+ J:::::::::::::J            V:::::::V         
+  JJ:::::::::JJ              V:::::V          
+    JJJJJJJJJ                 VVVVV           
+     =======================================
+          JV OPTIMIZER  [$versaoAtual]
+          Windows System Utility
+     =======================================
 "@
 
 Write-Host $asciiLogo -ForegroundColor Cyan
