@@ -1,10 +1,25 @@
 # ==============================================================================
-# JV OPTIMIZER - VERIFICADOR AUTOMATICO & BENCHMARK DRY-RUN FIXV2 (test_jv.ps1)
+# JV OPTIMIZER - VERIFICADOR AUTOMATICO & BENCHMARK DRY-RUN FIXV3 (test_jv.ps1)
 # Nao altera absolutamente nada no Windows (100% simulacao/mock em memoria)
 # ==============================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $Error.Clear()
+$global:ConsoleLines = New-Object System.Collections.Generic.List[string]
+
+function Write-Host {
+    param([Parameter(Position=0)]$Object, $ForegroundColor, $BackgroundColor, [switch]$NoNewline)
+    $txt = [string]$Object
+    if ($NoNewline) {
+        if ($global:ConsoleLines.Count -gt 0) { $global:ConsoleLines[$global:ConsoleLines.Count - 1] += $txt }
+        else { $global:ConsoleLines.Add($txt) }
+        [Console]::Write($txt)
+    } else {
+        $global:ConsoleLines.Add($txt)
+        [Console]::WriteLine($txt)
+    }
+}
+
 Clear-Host
 Write-Host "=== INICIANDO AUDITORIA & BENCHMARK DRY-RUN DO JV OPTIMIZER ===" -ForegroundColor Cyan
 
@@ -218,12 +233,16 @@ $nomeArquivoLog = "Log${dataFormatada}I${versaoLog}.txt"
 $caminhoLog = "$env:USERPROFILE\Desktop\$nomeArquivoLog"
 if (-not (Test-Path "$env:USERPROFILE\Desktop")) { $caminhoLog = "$env:USERPROFILE\Downloads\$nomeArquivoLog" }
 $relatorioLinhas.Add("")
-$relatorioLinhas.Add("[6. CONSOLE_STDERR_AND_SILENT_ERRORS]")
-if ($Error.Count -eq 0) {
-    $relatorioLinhas.Add("  [CLEAN] 0 console/silent errors captured.")
-} else {
+$relatorioLinhas.Add("[6. FULL_CONSOLE_OUTPUT_AND_ERRORS]")
+foreach ($cLine in $global:ConsoleLines) {
+    if ($cLine -match "\[AVISO\]|\[ERRO\]|ERRO|FAIL|LENTO|Exception") {
+        $relatorioLinhas.Add("  $cLine")
+    }
+}
+if ($Error.Count -gt 0) {
+    $relatorioLinhas.Add("  --- SILENT / UNHANDLED `$Error STREAM ---")
     foreach ($errItem in $Error) {
-        $relatorioLinhas.Add("  [ERR] $($errItem.InvocationInfo.ScriptName):$($errItem.InvocationInfo.ScriptLineNumber) -> $($errItem.Exception.Message)")
+        $relatorioLinhas.Add("  [PS_ERR] $($errItem.InvocationInfo.ScriptName):$($errItem.InvocationInfo.ScriptLineNumber) -> $($errItem.Exception.Message)")
     }
 }
 
