@@ -522,7 +522,7 @@ foreach ($mod in $modulosMapa) {
     try {
         $codigoModulo = Invoke-RestMethod -Uri $urlModulo -ErrorAction Stop
         Write-LogTerminal "[MODULO OK] $($mod.NomeArquivo) carregado." "Green"
-        & ([scriptblock]::Create($codigoModulo))
+        Invoke-Expression $codigoModulo
     } catch {
         Write-LogTerminal "[AVISO] $($mod.NomeArquivo): $($_.Exception.Message)" "DarkGray"
         $tbErro = New-Object System.Windows.Controls.TextBlock
