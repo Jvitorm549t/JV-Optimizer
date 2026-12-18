@@ -1,5 +1,5 @@
 # ==============================================================================
-# JV OPTIMIZER - VERIFICADOR AUTOMATICO & BENCHMARK DRY-RUN (test_jv.ps1)
+# JV OPTIMIZER - VERIFICADOR AUTOMATICO & BENCHMARK DRY-RUN FIX (test_jv.ps1)
 # Nao altera absolutamente nada no Windows (100% simulacao/mock em memoria)
 # ==============================================================================
 
