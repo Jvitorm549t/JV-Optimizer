@@ -86,7 +86,11 @@ $ferrRoot.FindName("BtnToolNetReset").Add_Click({
     Executar-ComandoTerminal "JV Optimizer - Reset de Rede" "netsh winsock reset && netsh int ip reset && ipconfig /release && ipconfig /renew && ipconfig /flushdns"
 })
 function Abrir-OuInstalarWinget([string]$nomeTool, [string]$wingetId, [string]$exeBusca) {
-    $encontrado = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages", "C:\Program Files", "C:\Program Files (x86)" -Filter $exeBusca -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $wingetPkgDir = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages"
+    $encontrado = $null
+    if (Test-Path $wingetPkgDir) {
+        $encontrado = Get-ChildItem -Path "$wingetPkgDir\$wingetId*" -Filter $exeBusca -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    }
     if ($encontrado) {
         $txtStatus.Text = "Abrindo $nomeTool..."
         Start-Process $encontrado.FullName
@@ -95,7 +99,9 @@ function Abrir-OuInstalarWinget([string]$nomeTool, [string]$wingetId, [string]$e
     $txtStatus.Text = "Baixando e instalando $nomeTool via WinGet oficial..."
     $global:Window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
     Start-Process "winget" -ArgumentList "install --id $wingetId -e --silent --accept-package-agreements --accept-source-agreements" -Wait -WindowStyle Hidden
-    $encontrado = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages", "C:\Program Files", "C:\Program Files (x86)" -Filter $exeBusca -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (Test-Path $wingetPkgDir) {
+        $encontrado = Get-ChildItem -Path "$wingetPkgDir\$wingetId*" -Filter $exeBusca -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    }
     if ($encontrado) {
         Start-Process $encontrado.FullName
         $txtStatus.Text = "$nomeTool aberto com sucesso!"
