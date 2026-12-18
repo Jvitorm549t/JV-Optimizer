@@ -4,6 +4,7 @@
 # ==============================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$Error.Clear()
 Clear-Host
 Write-Host "=== INICIANDO AUDITORIA & BENCHMARK DRY-RUN DO JV OPTIMIZER ===" -ForegroundColor Cyan
 
@@ -216,6 +217,15 @@ $relatorioLinhas.Add("==========================================================
 $nomeArquivoLog = "Log${dataFormatada}I${versaoLog}.txt"
 $caminhoLog = "$env:USERPROFILE\Desktop\$nomeArquivoLog"
 if (-not (Test-Path "$env:USERPROFILE\Desktop")) { $caminhoLog = "$env:USERPROFILE\Downloads\$nomeArquivoLog" }
+$relatorioLinhas.Add("")
+$relatorioLinhas.Add("[6. CONSOLE_STDERR_AND_SILENT_ERRORS]")
+if ($Error.Count -eq 0) {
+    $relatorioLinhas.Add("  [CLEAN] 0 console/silent errors captured.")
+} else {
+    foreach ($errItem in $Error) {
+        $relatorioLinhas.Add("  [ERR] $($errItem.InvocationInfo.ScriptName):$($errItem.InvocationInfo.ScriptLineNumber) -> $($errItem.Exception.Message)")
+    }
+}
 
 $relatorioLinhas | Out-File -FilePath $caminhoLog -Encoding UTF8 -Force
 Write-Host ""
