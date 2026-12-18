@@ -1,0 +1,206 @@
+# ==============================================================================
+# JV OPTIMIZER - VERIFICADOR AUTOMATICO & BENCHMARK DRY-RUN (test_jv.ps1)
+# Nao altera absolutamente nada no Windows (100% simulacao/mock em memoria)
+# ==============================================================================
+
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+Clear-Host
+Write-Host "=== INICIANDO AUDITORIA & BENCHMARK DRY-RUN DO JV OPTIMIZER ===" -ForegroundColor Cyan
+
+$swTotal = [System.Diagnostics.Stopwatch]::StartNew()
+$global:MockStats = @{ Registry = 0; FileSystem = 0; Services = 0; PowerCfg = 0; Process = 0; Network = 0 }
+$global:AuditEvents = New-Object System.Collections.Generic.List[string]
+
+function Add-Audit([string]$cat, [string]$msg) {
+    $global:MockStats[$cat]++
+    $global:AuditEvents.Add("[$cat] $msg")
+}
+
+# 1. GAIOLA VIRTUAL (FUNCTION SHADOWING) - BLOQUEIA QUALQUER ALTERACAO REAL NO PC
+function Set-ItemProperty { param($Path, $Name, $Value, $Type, [switch]$Force, $ErrorAction) Add-Audit "Registry" "Set-ItemProperty $Path -> $Name = $Value" }
+function New-Item { param($Path, $ItemType, [switch]$Force, $ErrorAction) Add-Audit "Registry" "New-Item $Path" }
+function Remove-Item { param($Path, $LiteralPath, [switch]$Recurse, [switch]$Force, $ErrorAction) Add-Audit "FileSystem" "Remove-Item $Path $LiteralPath" }
+function Remove-ItemProperty { param($Path, $Name, $ErrorAction) Add-Audit "Registry" "Remove-ItemProperty $Path -> $Name" }
+function Stop-Service { param($Name, [switch]$Force, $ErrorAction) Add-Audit "Services" "Stop-Service $Name" }
+function Set-Service { param($Name, $StartupType, $ErrorAction) Add-Audit "Services" "Set-Service $Name -> $StartupType" }
+function Start-Service { param($Name, $ErrorAction) Add-Audit "Services" "Start-Service $Name" }
+function Start-Process { param($FilePath, $ArgumentList, [switch]$Wait, $WindowStyle) Add-Audit "Process" "Start-Process $FilePath $ArgumentList" }
+function powercfg { Add-Audit "PowerCfg" "powercfg $($args -join ' ')" }
+function fsutil { Add-Audit "FileSystem" "fsutil $($args -join ' ')" }
+function netsh { Add-Audit "Network" "netsh $($args -join ' ')" }
+function ipconfig { Add-Audit "Network" "ipconfig $($args -join ' ')" }
+function reg { Add-Audit "Registry" "reg $($args -join ' ')" }
+function shutdown { Add-Audit "Process" "shutdown $($args -join ' ')" }
+function Checkpoint-Computer { param($Description, $RestorePointType, $ErrorAction) Add-Audit "System" "Checkpoint-Computer $Description" }
+function Enable-ComputerRestore { param($Drive, $ErrorAction) Add-Audit "System" "Enable-ComputerRestore $Drive" }
+function Optimize-Volume { param($DriveLetter, [switch]$ReTrim, $ErrorAction) Add-Audit "FileSystem" "Optimize-Volume $DriveLetter ReTrim" }
+function Disable-BitLocker { param($MountPoint, $ErrorAction) Add-Audit "FileSystem" "Disable-BitLocker $MountPoint" }
+function Set-WindowsReservedStorageState { param($State, $ErrorAction) Add-Audit "FileSystem" "ReservedStorage -> $State" }
+function Set-DnsClientServerAddress { param($InterfaceIndex, $ServerAddresses, [switch]$ResetServerAddresses, $ErrorAction) Add-Audit "Network" "Set-DNS ($InterfaceIndex) -> $($ServerAddresses -join ',')" }
+function Disable-NetAdapterPowerManagement { param($Name, $ErrorAction) Add-Audit "Network" "Disable-NetPower $Name" }
+function Enable-NetAdapterPowerManagement { param($Name, $ErrorAction) Add-Audit "Network" "Enable-NetPower $Name" }
+function Remove-AppxPackage { param([switch]$AllUsers, $Package, $ErrorAction) Add-Audit "FileSystem" "Remove-AppxPackage $Package" }
+function Remove-AppxProvisionedPackage { param([switch]$Online, $PackageName, $ErrorAction) Add-Audit "FileSystem" "Remove-Provisioned $PackageName" }
+# 2. BAIXA O run.ps1 DO GITHUB SEM EXECUTAR O ShowDialog() BLOQUEANTE
+$repoUrl = "https://githubusercontent.com"
+$swBoot = [System.Diagnostics.Stopwatch]::StartNew()
+
+Write-Host "[1/4] Baixando e carregando run.ps1 + 11 modulos..." -ForegroundColor Yellow
+$rawRun = Invoke-RestMethod -Uri "$repoUrl/run.ps1?t=$(Get-Random)" -ErrorAction Stop
+$rawRunSemModal = $rawRun -replace '\[void\]\$global:Window\.ShowDialog\(\)', '# [MOCKED ShowDialog]'
+
+# Acelera o splash durante o teste automatico
+$rawRunSemModal = $rawRunSemModal -replace 'Start-Sleep -Milliseconds \$passo\.Delay', 'Start-Sleep -Milliseconds 10'
+
+Invoke-Expression $rawRunSemModal
+$swBoot.Stop()
+
+# 3. FUNCAO RECURSIVA PARA ENCONTRAR TODOS OS BOTOES E CHECKBOXES DA INTERFACE
+function Get-VisualControls($parent) {
+    $lista = @()
+    if ($null -eq $parent) { return $lista }
+    foreach ($child in [System.Windows.LogicalTreeHelper]::GetChildren($parent)) {
+        if ($child -is [System.Windows.Controls.Button] -or $child -is [System.Windows.Controls.CheckBox]) {
+            $lista += $child
+        }
+        if ($child -is [System.Windows.DependencyObject]) {
+            $lista += Get-VisualControls $child
+        }
+    }
+    return $lista
+}
+
+$relatorioLinhas = New-Object System.Collections.Generic.List[string]
+$dataFormatada = Get-Date -Format "ddMMyyyy"
+$versaoLog = if ($versaoAtual) { $versaoAtual } else { "DEV10" }
+
+$relatorioLinhas.Add("================================================================================")
+$relatorioLinhas.Add("JV OPTIMIZER - TECHNICAL DRY-RUN AUDIT & UI BENCHMARK REPORT")
+$relatorioLinhas.Add("================================================================================")
+$relatorioLinhas.Add("TIMESTAMP       : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
+$relatorioLinhas.Add("BUILD_VERSION   : $versaoLog")
+$relatorioLinhas.Add("OS_BUILD        : $([System.Environment]::OSVersion.VersionString)")
+$relatorioLinhas.Add("IS_ADMIN_ACTUAL : $global:IsAdmin")
+$relatorioLinhas.Add("BOOT_AND_LOAD_MS: $($swBoot.ElapsedMilliseconds) ms")
+$relatorioLinhas.Add("")
+$relatorioLinhas.Add("[1. MODULE_LOAD_STATUS]")
+
+$abasParaAuditar = @(
+    @{ Tab = "TabAuto";         Grid = "GridAuto";         Nome = "tab_auto.ps1" },
+    @{ Tab = "TabOtimizar";     Grid = "GridOtimizar";     Nome = "tab_otimizar.ps1" },
+    @{ Tab = "TabDesempenho";   Grid = "GridDesempenho";   Nome = "tab_desempenho.ps1" },
+    @{ Tab = "TabEnergia";      Grid = "GridEnergia";      Nome = "tab_energia.ps1" },
+    @{ Tab = "TabPersonalizar"; Grid = "GridPersonalizar"; Nome = "tab_personalizar.ps1" },
+    @{ Tab = "TabApps";         Grid = "GridApps";         Nome = "tab_apps.ps1" },
+    @{ Tab = "TabBloat";        Grid = "GridBloat";        Nome = "tab_bloat.ps1" },
+    @{ Tab = "TabUpdates";      Grid = "GridUpdates";      Nome = "tab_updates.ps1" },
+    @{ Tab = "TabFerramentas";  Grid = "GridFerramentas";  Nome = "tab_ferramentas.ps1" },
+    @{ Tab = "TabInfo";         Grid = "GridInfo";         Nome = "tab_info.ps1" },
+    @{ Tab = "TabSemAdmin";     Grid = "GridSemAdmin";     Nome = "tab_sem_admin.ps1" }
+)
+
+foreach ($m in $abasParaAuditar) {
+    $g = $global:Window.FindName($m.Grid)
+    $temErro = ($g.Children.Count -eq 1 -and $g.Children[0] -is [System.Windows.Controls.TextBlock] -and $g.Children[0].Text -like "ERRO:*")
+    if ($g.Children.Count -gt 0 -and -not $temErro) {
+        $relatorioLinhas.Add("  [OK]   $($m.Nome) -> Loaded successfully (Children=$($g.Children.Count))")
+    } else {
+        $msgErr = if ($temErro) { $g.Children[0].Text } else { "Empty Grid" }
+        $relatorioLinhas.Add("  [FAIL] $($m.Nome) -> $msgErr")
+    }
+}
+# 4. AUDITORIA DE TODOS OS BOTOES, CHECKBOXES, PLANOS DE ENERGIA E SETTINGS
+Write-Host "[2/4] Testando Settings, Idiomas e Atalhos..." -ForegroundColor Yellow
+$relatorioLinhas.Add("")
+$relatorioLinhas.Add("[2. UI_SETTINGS_AND_GLOBAL_CONTROLS]")
+
+$ignorarBotoes = @("BtnClose", "BtnMin", "BtnMax", "BtnOptimize", "BtnUndo", "BtnSaveProf", "BtnLoadProf", "BtnRestartExplorer")
+$totalPass = 0
+$totalFail = 0
+$totalFreeze = 0
+
+function Testar-Controle([System.Windows.DependencyObject]$ctrl, [string]$contexto) {
+    $nomeCtrl = if ($ctrl.Name) { $ctrl.Name } else { "(Unnamed)" }
+    if ($ignorarBotoes -contains $nomeCtrl) { return }
+
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        if ($ctrl -is [System.Windows.Controls.Button]) {
+            $ctrl.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+        } elseif ($ctrl -is [System.Windows.Controls.CheckBox]) {
+            $orig = $ctrl.IsChecked
+            $ctrl.IsChecked = (-not [bool]$orig)
+            $ctrl.IsChecked = $orig
+        }
+        $sw.Stop()
+        $ms = $sw.ElapsedMilliseconds
+        if ($ms -gt 500) {
+            $script:totalFreeze++
+            $relatorioLinhas.Add("  [FREEZE_WARN: ${ms}ms] [$contexto] $($ctrl.GetType().Name) -> $nomeCtrl")
+        } else {
+            $script:totalPass++
+            $relatorioLinhas.Add("  [PASS: ${ms}ms] [$contexto] $($ctrl.GetType().Name) -> $nomeCtrl")
+        }
+    } catch {
+        $sw.Stop()
+        $script:totalFail++
+        $relatorioLinhas.Add("  [FAIL: $($sw.ElapsedMilliseconds)ms] [$contexto] $nomeCtrl -> EXCEPTION: $($_.Exception.Message)")
+    }
+}
+
+Testar-Controle ($global:Window.FindName("BtnSettings")) "TopBar"
+Testar-Controle ($global:Window.FindName("BtnCloseSettings")) "TopBar"
+Testar-Controle ($global:Window.FindName("BtnEN")) "TopBar"
+Testar-Controle ($global:Window.FindName("BtnPT")) "TopBar"
+
+Write-Host "[3/4] Varrendo todas as 11 abas, botoes e planos de energia..." -ForegroundColor Yellow
+$relatorioLinhas.Add("")
+$relatorioLinhas.Add("[3. TABS_CONTROLS_AND_POWER_PLANS_BENCHMARK]")
+
+foreach ($m in $abasParaAuditar) {
+    $tabItem = $global:Window.FindName($m.Tab)
+    if ($tabItem) { $tabItem.IsSelected = $true }
+    $g = $global:Window.FindName($m.Grid)
+    $controles = Get-VisualControls $g
+    foreach ($c in $controles) {
+        Testar-Controle $c $m.Nome
+    }
+}
+
+# 5. SIMULACAO DO MOTOR PRINCIPAL (APPLY + UNDO EM LOTE)
+Write-Host "[4/4] Simulando motor Apply & Undo em lote..." -ForegroundColor Yellow
+$relatorioLinhas.Add("")
+$relatorioLinhas.Add("[4. BATCH_ENGINE_DRY_RUN]")
+
+try {
+    $swBatch = [System.Diagnostics.Stopwatch]::StartNew()
+    Executar-LoteAcoes $false
+    Executar-LoteAcoes $true
+    $swBatch.Stop()
+    $relatorioLinhas.Add("  [PASS: $($swBatch.ElapsedMilliseconds)ms] Executar-LoteAcoes (Apply + Undo) executado sem excecoes.")
+} catch {
+    $relatorioLinhas.Add("  [FAIL] Executar-LoteAcoes -> EXCEPTION: $($_.Exception.Message)")
+}
+
+$swTotal.Stop()
+$global:Window.Close()
+
+$relatorioLinhas.Add("")
+$relatorioLinhas.Add("[5. MOCK_AUDIT_SUMMARY & TOTALS]")
+$relatorioLinhas.Add("  TOTAL_DURATION_MS : $($swTotal.ElapsedMilliseconds) ms")
+$relatorioLinhas.Add("  CONTROLS_PASSED   : $totalPass")
+$relatorioLinhas.Add("  CONTROLS_FAILED   : $totalFail")
+$relatorioLinhas.Add("  UI_FREEZE_WARNS   : $totalFreeze (>500ms)")
+foreach ($k in $global:MockStats.Keys) {
+    $relatorioLinhas.Add("  MOCK_INTERCEPTED [$k] : $($global:MockStats[$k]) calls")
+}
+$relatorioLinhas.Add("================================================================================")
+
+$nomeArquivoLog = "Log${dataFormatada}I${versaoLog}.txt"
+$caminhoLog = "$env:USERPROFILE\Desktop\$nomeArquivoLog"
+if (-not (Test-Path "$env:USERPROFILE\Desktop")) { $caminhoLog = "$env:USERPROFILE\Downloads\$nomeArquivoLog" }
+
+$relatorioLinhas | Out-File -FilePath $caminhoLog -Encoding UTF8 -Force
+Write-Host ""
+Write-Host "=== AUDITORIA CONCLUIDA! ===" -ForegroundColor Green
+Write-Host "Relatorio tecnico salvo em: $caminhoLog" -ForegroundColor Cyan
