@@ -1,14 +1,13 @@
 # ==============================================================================
-# JV OPTIMIZER [DEV10] - ARQUIVO PRINCIPAL MODULAR (run.ps1)
+# JV OPTIMIZER [DEV11] - CORE DEFINITIVO (run.ps1)
 # ==============================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Clear-Host
 
-$versaoAtual = "DEV10"
+$versaoAtual = "DEV11"
 $repoBaseUrl = "https://raw.githubusercontent.com/Jvitorm549t/JV-Optimizer/refs/heads/main"
 
-# 1. LOGO ASCII "JV OPTIMIZER" ALTO E ALINHADO NO TERMINAL
 $asciiLogo = @"
        JJJJJJJJJJJ VVVVVVVV           VVVVVVVV
        J:::::::::J V::::::V           V::::::V
@@ -17,7 +16,7 @@ $asciiLogo = @"
          J:::::J    V:::::V           V:::::V 
          J:::::J     V:::::V         V:::::V  
          J:::::J      V:::::V       V:::::V   
-         J:::::j       V:::::V     V:::::V    
+         J:::::J       V:::::V     V:::::V    
          J:::::J        V:::::V   V:::::V     
  JJJJJJJ J:::::J         V:::::V V:::::V      
  J:::::J J:::::J          V:::::V:::::V       
@@ -39,11 +38,9 @@ function Write-LogTerminal($mensagem, $cor = "Gray") {
     Write-Host "[$hora] $mensagem" -ForegroundColor $cor
 }
 
-# 2. SAFEGUARD: DETECTOR DE PRIVILEGIO DE ADMINISTRADOR
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 $global:IsAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
-# 3. CADEADO SHA-256 MULTI-PASTA (DOWNLOADS, ONEDRIVE, DESKTOP E PENDRIVES)
 $hashAutorizado = "1EA5E93EE387C870371BA10A390397D387B6C0791EF12D478DCFE9311AEA256A"
 Write-LogTerminal "[SEGURANCA] Verificando chave de autorizacao jv_auth.key..." "Yellow"
 
@@ -56,16 +53,12 @@ $caminhosPossiveis = @(
     "C:\jv_auth.key",
     "C:\Windows\jv_auth.key"
 )
-
-Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -ne 'C' } | ForEach-Object {
-    $caminhosPossiveis += "$($_.Root)jv_auth.key"
-}
+Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Name -ne 'C' } | ForEach-Object { $caminhosPossiveis += "$($_.Root)jv_auth.key" }
 
 $chaveEncontrada = $null
 foreach ($caminho in $caminhosPossiveis) {
     if (Test-Path -LiteralPath $caminho) {
-        $hashAtual = (Get-FileHash -LiteralPath $caminho -Algorithm SHA256).Hash
-        if ($hashAtual -eq $hashAutorizado) {
+        if ((Get-FileHash -LiteralPath $caminho -Algorithm SHA256).Hash -eq $hashAutorizado) {
             $chaveEncontrada = $caminho
             break
         }
@@ -85,73 +78,47 @@ $u1 = "http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 $u2 = "http://schemas.microsoft.com/winfx/2006/xaml"
 [xml]$splashXaml = @"
 <Window xmlns="$u1" xmlns:x="$u2"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        Width="440" Height="230" WindowStartupLocation="CenterScreen" Topmost="True">
+        Width="440" Height="230" WindowStyle="None" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" AllowsTransparency="True" Background="Transparent" Topmost="True">
     <Border Background="#121621" BorderBrush="#2A3580" BorderThickness="1.5" CornerRadius="10" Padding="24">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                <Border Background="#00005e" BorderBrush="#4C6EF5" BorderThickness="1" CornerRadius="6" Width="38" Height="38" Margin="0,0,10,0">
-                    <TextBlock Text="JV" Foreground="White" FontWeight="Bold" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <StackPanel VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <Border Background="#00005e" BorderBrush="#4C6EF5" BorderThickness="1.5" CornerRadius="6" Width="38" Height="38" Margin="0,0,12,0">
+                    <Path Data="M 10,9 L 10,23 Q 10,28 5,28 M 17,9 L 23,28 L 29,9" Stroke="White" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </Border>
-                <StackPanel VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="JV OPTIMIZER" Foreground="White" FontWeight="Bold" FontSize="18"/>
-                        <Border Background="#1C2B99" CornerRadius="3" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="DEV" Foreground="#A5B4FC" FontWeight="Bold" FontSize="10"/>
-                        </Border>
-                    </StackPanel>
-                    <TextBlock Text="Windows System Utility" Foreground="#94A3B8" FontSize="11"/>
-                </StackPanel>
+                <TextBlock Text="JV OPTIMIZER" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                <Border Background="#1C2B99" CornerRadius="4" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="$versaoAtual" FontSize="11" FontWeight="Bold" Foreground="#A5B4FC"/>
+                </Border>
             </StackPanel>
 
-            <TextBlock Grid.Row="1" Name="TxtSplashMsg" Text="Acordando os hamsters do processador..."
-                       Foreground="#E2E8F0" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock Name="SplashText" Text="Autenticando chave de seguranca..." Foreground="#94A3B8" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,14"/>
 
-            <Grid Grid.Row="2" Margin="0,0,0,8">
-                <Border Background="#1B2132" Height="10" CornerRadius="5"/>
-                <Border Name="BarProgress" Background="#3B82F6" Height="10" CornerRadius="5" HorizontalAlignment="Left" Width="0"/>
-            </Grid>
+            <Border Background="#1B2234" CornerRadius="4" Height="8" Width="360">
+                <Border Name="SplashBar" Background="#3B5BDB" CornerRadius="4" Height="8" Width="36" HorizontalAlignment="Left"/>
+            </Border>
 
-            <TextBlock Grid.Row="3" Name="TxtSplashPct" Text="0%" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center"/>
-        </Grid>
+            <TextBlock Name="SplashPct" Text="10%" Foreground="#60A5FA" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+        </StackPanel>
     </Border>
 </Window>
 "@
 
-$splashReader = New-Object System.Xml.XmlNodeReader $splashXaml
-$splashWin = [Windows.Markup.XamlReader]::Load($splashReader)
-$txtSplashMsg = $splashWin.FindName("TxtSplashMsg")
-$txtSplashPct = $splashWin.FindName("TxtSplashPct")
-$barProgress  = $splashWin.FindName("BarProgress")
+$splashWin = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $splashXaml))
+$splashText = $splashWin.FindName("SplashText")
+$splashBar  = $splashWin.FindName("SplashBar")
+$splashPct  = $splashWin.FindName("SplashPct")
+
+function Update-Splash([string]$msg, [int]$pct) {
+    if ($null -eq $splashWin -or -not $splashWin.IsVisible) { return }
+    $splashText.Text = $msg
+    $splashPct.Text  = "$pct%"
+    $splashBar.Width = [math]::Round(360 * ($pct / 100.0))
+    $splashWin.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
+}
 
 $splashWin.Show()
-[System.Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
-
-$etapasSplash = @(
-    @{ Pct = 15; Msg = "Acordando os hamsters do processador..."; Cor = "#E2E8F0"; Delay = 360 },
-    @{ Pct = 38; Msg = "Organizando os registros baguncados do Windows..."; Cor = "#E2E8F0"; Delay = 380 },
-    @{ Pct = 62; Msg = "Dando um cafe expresso para a memoria RAM..."; Cor = "#E2E8F0"; Delay = 380 },
-    @{ Pct = 85; Msg = "Carregando modulos open-source e scripts de turbo..."; Cor = "#E2E8F0"; Delay = 360 },
-    @{ Pct = 99; Msg = "Hackeando seu computador... Brincadeira!"; Cor = "#F87171"; Delay = 220 },
-    @{ Pct = 100; Msg = "Tudo pronto! Abrindo o JV Optimizer..."; Cor = "#4ADE80"; Delay = 250 }
-)
-
-foreach ($passo in $etapasSplash) {
-    $txtSplashPct.Text = "$($passo.Pct)%"
-    $txtSplashMsg.Text = $passo.Msg
-    $txtSplashMsg.Foreground = $passo.Cor
-    $barProgress.Width = [math]::Round(388 * ($passo.Pct / 100))
-    $splashWin.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
-    Start-Sleep -Milliseconds $passo.Delay
-}
-$splashWin.Close()
+Update-Splash "Chave SHA-256 autenticada! Montando nucleo..." 15
 $global:IdiomaAtual = "PT"
 $global:AcoesOtimizar = @()
 $global:AcoesDesempenho = @()
@@ -169,6 +136,7 @@ $global:Traducoes = @{
         TabDesempenho     = "Desempenho"
         TabEnergia        = "Energia"
         TabPersonalizar   = "Personalizar"
+        TabJogos          = "Jogos"
         TabApps           = "Apps"
         TabBloat          = "Bloat"
         TabUpdates        = "Atualizacoes"
@@ -179,12 +147,12 @@ $global:Traducoes = @{
         ChkDelKey         = "Remover chave jv_auth.key deste PC ao fechar"
         BtnSaveProf       = "Salvar Perfil"
         BtnLoadProf       = "Carregar Perfil"
+        BtnExportPs1      = "Exportar .PS1"
         BtnUndo           = "Reverter Selecionados"
         BtnOptimize       = "OTIMIZAR AGORA"
         StatusPronto      = "Sistema ativo e pronto (Modo Administrador)."
         StatusNoAdmin     = "MODO SEM ADMIN: Aba 'Sem Admin' liberada para ajustes seguros!"
-        SettingsTitle     = "Configuracoes do JV Optimizer"
-        SettingsEmpty     = "Nenhuma configuracao adicional disponivel nesta versao DEV. Use o botao abaixo ou pressione ESC para voltar."
+        SettingsTitle     = "Configuracoes & Personalizacao do JV Optimizer"
         BtnBack           = "Voltar (ESC)"
         ErroModulo        = "ERRO: MODULO {0} NAO DETECTADO"
     }
@@ -199,6 +167,7 @@ $global:Traducoes = @{
         TabDesempenho     = "Performance"
         TabEnergia        = "Power"
         TabPersonalizar   = "Customize"
+        TabJogos          = "Games"
         TabApps           = "Apps"
         TabBloat          = "Bloat"
         TabUpdates        = "Updates"
@@ -209,19 +178,20 @@ $global:Traducoes = @{
         ChkDelKey         = "Remove jv_auth.key from this PC on exit"
         BtnSaveProf       = "Save Profile"
         BtnLoadProf       = "Load Profile"
+        BtnExportPs1      = "Export .PS1"
         BtnUndo           = "Undo Selected"
         BtnOptimize       = "OPTIMIZE NOW"
         StatusPronto      = "System active and ready (Administrator Mode)."
         StatusNoAdmin     = "NO-ADMIN MODE: 'No Admin' tab unlocked for safe user tweaks!"
-        SettingsTitle     = "JV Optimizer Settings"
-        SettingsEmpty     = "No additional settings available in this DEV build. Click below or press ESC to return."
+        SettingsTitle     = "JV Optimizer Settings & Customization"
         BtnBack           = "Back (ESC)"
         ErroModulo        = "ERROR: MODULE {0} NOT DETECTED"
     }
 }
+
 $workArea = [System.Windows.SystemParameters]::WorkArea
-$winWidth  = [math]::Min(1180, [math]::Max(940, [math]::Round($workArea.Width * 0.88)))
-$winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height * 0.86)))
+$winWidth  = [math]::Min(1220, [math]::Max(960, [math]::Round($workArea.Width * 0.89)))
+$winHeight = [math]::Min(760,  [math]::Max(590, [math]::Round($workArea.Height * 0.87)))
 
 [xml]$mainXaml = @"
 <Window xmlns="$u1" xmlns:x="$u2"
@@ -241,7 +211,7 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderBrush" Value="#2A3580"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="11,5"/>
+            <Setter Property="Padding" Value="10,5"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Template">
@@ -294,15 +264,15 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
         <Style TargetType="TabItem">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#94A3B8"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Padding" Value="9,7"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
                         <Border Name="TabBorder" Background="{TemplateBinding Background}" BorderBrush="Transparent"
-                                BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}" Margin="0,0,2,0">
+                                BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}" Margin="0,0,1,0">
                             <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -321,7 +291,7 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
             </Setter>
         </Style>
     </Window.Resources>
-    <Border BorderBrush="#232C42" BorderThickness="1" Background="#121621">
+    <Border Name="MainFrame" BorderBrush="#232C42" BorderThickness="1" Background="#121621">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -344,7 +314,7 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
                         </Border>
                         <TextBlock Text="JV OPTIMIZER" FontSize="16" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
                         <Border Background="#1C2B99" CornerRadius="3" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="DEV" FontSize="10" FontWeight="Bold" Foreground="#A5B4FC"/>
+                            <TextBlock Text="$versaoAtual" FontSize="10" FontWeight="Bold" Foreground="#A5B4FC"/>
                         </Border>
                     </StackPanel>
 
@@ -378,44 +348,35 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
                     </StackPanel>
                 </Grid>
             </Border>
-            <Border Grid.Row="1" Background="#121621" Padding="12,6" BorderBrush="#20283B" BorderThickness="0,0,0,1">
+
+            <Border Grid.Row="1" Background="#121621" Padding="12,5" BorderBrush="#20283B" BorderThickness="0,0,0,1">
                 <WrapPanel HorizontalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Margin="10,2">
+                    <StackPanel Orientation="Horizontal" Margin="8,2">
                         <Ellipse Width="9" Height="9" Fill="#F8FAFC" Margin="0,0,6,0"/>
-                        <TextBlock Name="TxtLegNormal" Text="Normal: Seguro" Foreground="#F8FAFC" FontSize="11.5"/>
+                        <TextBlock Name="TxtLegNormal" Text="Normal: Seguro" Foreground="#F8FAFC" FontSize="11"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="10,2">
+                    <StackPanel Orientation="Horizontal" Margin="8,2">
                         <Ellipse Width="9" Height="9" Fill="#FACC15" Margin="0,0,6,0"/>
-                        <TextBlock Name="TxtLegAmarelo" Text="Amarelo: Se necessario" Foreground="#FACC15" FontSize="11.5"/>
+                        <TextBlock Name="TxtLegAmarelo" Text="Amarelo: Se necessario" Foreground="#FACC15" FontSize="11"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="10,2">
+                    <StackPanel Orientation="Horizontal" Margin="8,2">
                         <Ellipse Width="9" Height="9" Fill="#FB923C" Margin="0,0,6,0"/>
-                        <TextBlock Name="TxtLegLaranja" Text="Laranja: Bom em PC / Ruim em Notebook" Foreground="#FB923C" FontSize="11.5"/>
+                        <TextBlock Name="TxtLegLaranja" Text="Laranja: Bom em PC / Ruim em Notebook" Foreground="#FB923C" FontSize="11"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="10,2">
+                    <StackPanel Orientation="Horizontal" Margin="8,2">
                         <Ellipse Width="9" Height="9" Fill="#F87171" Margin="0,0,6,0"/>
-                        <TextBlock Name="TxtLegVermelho" Text="Vermelho: Alto Impacto / Risco" Foreground="#F87171" FontSize="11.5"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="10,2">
-                        <Ellipse Width="9" Height="9" Margin="0,0,6,0">
-                            <Ellipse.Fill>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FB923C" Offset="0.49"/>
-                                    <GradientStop Color="#F87171" Offset="0.51"/>
-                                </LinearGradientBrush>
-                            </Ellipse.Fill>
-                        </Ellipse>
-                        <TextBlock Text="Hibrido: Duplo Aviso" Foreground="#CBD5E1" FontSize="11.5"/>
+                        <TextBlock Name="TxtLegVermelho" Text="Vermelho: Alto Impacto / Risco" Foreground="#F87171" FontSize="11"/>
                     </StackPanel>
                 </WrapPanel>
             </Border>
 
-            <TabControl Grid.Row="2" Name="MainTabs" Background="#121621" BorderThickness="0" Padding="14,10">
+            <TabControl Grid.Row="2" Name="MainTabs" Background="#121621" BorderThickness="0" Padding="12,8">
                 <TabItem Name="TabAuto" Header="Auto"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridAuto"/></ScrollViewer></TabItem>
                 <TabItem Name="TabOtimizar" Header="Otimizar" IsSelected="True"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridOtimizar"/></ScrollViewer></TabItem>
                 <TabItem Name="TabDesempenho" Header="Desempenho"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridDesempenho"/></ScrollViewer></TabItem>
                 <TabItem Name="TabEnergia" Header="Energia"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridEnergia"/></ScrollViewer></TabItem>
                 <TabItem Name="TabPersonalizar" Header="Personalizar"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridPersonalizar"/></ScrollViewer></TabItem>
+                <TabItem Name="TabJogos" Header="Jogos"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridJogos"/></ScrollViewer></TabItem>
                 <TabItem Name="TabApps" Header="Apps"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridApps"/></ScrollViewer></TabItem>
                 <TabItem Name="TabBloat" Header="Bloat"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridBloat"/></ScrollViewer></TabItem>
                 <TabItem Name="TabUpdates" Header="Atualizacoes"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridUpdates"/></ScrollViewer></TabItem>
@@ -423,12 +384,25 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
                 <TabItem Name="TabInfo" Header="Info"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridInfo"/></ScrollViewer></TabItem>
                 <TabItem Name="TabSemAdmin" Header="Sem Admin" Visibility="Collapsed"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Name="GridSemAdmin"/></ScrollViewer></TabItem>
             </TabControl>
-
             <Border Grid.Row="1" Grid.RowSpan="2" Name="OverlaySettings" Background="#121621" Visibility="Collapsed" Padding="24">
-                <StackPanel MaxWidth="560" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Name="TxtSettingsTitle" Text="Configuracoes do JV Optimizer" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,8"/>
+                <StackPanel MaxWidth="620" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Name="TxtSettingsTitle" Text="Configuracoes &amp; Personalizacao do JV Optimizer" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,8"/>
                     <Border Background="#20283B" Height="1" Margin="0,0,0,14"/>
-                    <TextBlock Name="TxtSettingsEmpty" Text="Nenhuma configuracao adicional disponivel nesta versao DEV." Foreground="#94A3B8" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="TEMA VISUAL DA INTERFACE" Foreground="#74C0FC" FontWeight="Bold" FontSize="12" Margin="0,0,0,6"/>
+                    <WrapPanel Margin="0,0,0,16">
+                        <Button Name="BtnThemeBlue" Content="Azul Abissal (Padrao)" Background="#00008B" BorderBrush="#60A5FA" Margin="0,0,8,6"/>
+                        <Button Name="BtnThemePurple" Content="Roxo Cyber" Background="#3B0764" BorderBrush="#A855F7" Margin="0,0,8,6"/>
+                        <Button Name="BtnThemeGreen" Content="Verde Matrix" Background="#064E3B" BorderBrush="#34D399" Margin="0,0,8,6"/>
+                        <Button Name="BtnThemeAmoled" Content="Preto Puro (AMOLED)" Background="#09090B" BorderBrush="#52525B" Margin="0,0,8,6"/>
+                    </WrapPanel>
+
+                    <TextBlock Text="UTILIDADES &amp; AUDITORIA" Foreground="#FACC15" FontWeight="Bold" FontSize="12" Margin="0,0,0,6"/>
+                    <WrapPanel Margin="0,0,0,20">
+                        <Button Name="BtnSetOpenLog" Content="Abrir Ultimo Log de Execucao (.txt)" Margin="0,0,8,6"/>
+                        <Button Name="BtnSetExportKey" Content="Copiar Chave jv_auth.key para Pendrive / Pasta..." Margin="0,0,8,6"/>
+                    </WrapPanel>
+
                     <Button Name="BtnCloseSettings" Content="Voltar (ESC)" Width="140" HorizontalAlignment="Left"/>
                 </StackPanel>
             </Border>
@@ -452,10 +426,11 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Name="BtnSaveProf" Content="Salvar Perfil" Margin="0,0,6,0"/>
-                        <Button Name="BtnLoadProf" Content="Carregar Perfil" Margin="0,0,6,0"/>
+                        <Button Name="BtnSaveProf" Content="Salvar Perfil" Margin="0,0,5,0"/>
+                        <Button Name="BtnLoadProf" Content="Carregar Perfil" Margin="0,0,5,0"/>
+                        <Button Name="BtnExportPs1" Content="Exportar .PS1" Background="#1E2538" Margin="0,0,5,0"/>
                         <Button Name="BtnUndo" Content="Reverter Selecionados" Background="#1E2538" Margin="0,0,8,0"/>
-                        <Button Name="BtnOptimize" Content="OTIMIZAR AGORA" Background="#00008B" BorderBrush="#60A5FA" Padding="16,8" FontSize="13"/>
+                        <Button Name="BtnOptimize" Content="OTIMIZAR AGORA" Background="#00008B" BorderBrush="#60A5FA" Padding="15,8" FontSize="13"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -463,6 +438,7 @@ $winHeight = [math]::Min(750,  [math]::Max(580, [math]::Round($workArea.Height *
     </Border>
 </Window>
 "@
+
 $reader = New-Object System.Xml.XmlNodeReader $mainXaml
 $global:Window = [Windows.Markup.XamlReader]::Load($reader)
 
@@ -494,12 +470,63 @@ $global:Window.FindName("BtnMax").Add_Click({
 })
 $global:Window.FindName("BtnClose").Add_Click({ $global:Window.Close() })
 
+function Aplicar-FiltroPesquisa([string]$termo) {
+    $q = $termo.Trim().ToLower()
+    function Filtrar-Arvore($node) {
+        if ($null -eq $node) { return }
+        foreach ($child in [System.Windows.LogicalTreeHelper]::GetChildren($node)) {
+            if ($child -is [System.Windows.Controls.CheckBox] -or $child -is [System.Windows.Controls.Button]) {
+                $txtItem = ([string]$child.Content).ToLower()
+                $child.Visibility = if ([string]::IsNullOrEmpty($q) -or $txtItem.Contains($q)) { "Visible" } else { "Collapsed" }
+            } elseif ($child -is [System.Windows.DependencyObject]) {
+                Filtrar-Arvore $child
+            }
+        }
+    }
+    foreach ($tab in $global:Window.FindName("MainTabs").Items) {
+        if ($tab.Content -and $tab.Content.Content) { Filtrar-Arvore $tab.Content.Content }
+    }
+}
+
 $txtSearch.Add_TextChanged({
     $temTexto = -not [string]::IsNullOrEmpty($txtSearch.Text)
     $txtSearchHint.Visibility  = if ($temTexto) { "Collapsed" } else { "Visible" }
     $btnClearSearch.Visibility = if ($temTexto) { "Visible" } else { "Collapsed" }
+    Aplicar-FiltroPesquisa $txtSearch.Text
 })
 $btnClearSearch.Add_Click({ $txtSearch.Clear(); $txtSearch.Focus() })
+
+function Aplicar-TemaVisual([string]$bgHex, [string]$borderHex) {
+    $global:Window.Background = $bgHex
+    $global:Window.FindName("MainFrame").Background = $bgHex
+    $global:Window.FindName("MainFrame").BorderBrush = $borderHex
+    $titleBar.Background = $bgHex
+    $overlaySettings.Background = $bgHex
+    $global:Window.FindName("MainTabs").Background = $bgHex
+}
+
+$global:Window.FindName("BtnThemeBlue").Add_Click({   Aplicar-TemaVisual "#121621" "#232C42" })
+$global:Window.FindName("BtnThemePurple").Add_Click({ Aplicar-TemaVisual "#140E24" "#581C87" })
+$global:Window.FindName("BtnThemeGreen").Add_Click({  Aplicar-TemaVisual "#0A1914" "#065F46" })
+$global:Window.FindName("BtnThemeAmoled").Add_Click({ Aplicar-TemaVisual "#000000" "#27272A" })
+
+$global:Window.FindName("BtnSetOpenLog").Add_Click({
+    $logP = "$env:TEMP\JVOptimizer_LastLog.txt"
+    if (Test-Path $logP) { Start-Process "notepad.exe" -ArgumentList $logP }
+    else { $txtStatus.Text = "Nenhum log registrado ainda nesta sessao." }
+})
+
+$global:Window.FindName("BtnSetExportKey").Add_Click({
+    if ($chaveEncontrada -and (Test-Path -LiteralPath $chaveEncontrada)) {
+        $dlg = New-Object System.Windows.Forms.SaveFileDialog
+        $dlg.FileName = "jv_auth.key"
+        $dlg.Filter = "Chave JV Optimizer (*.key)|*.key"
+        if ($dlg.ShowDialog() -eq "OK") {
+            Copy-Item -LiteralPath $chaveEncontrada -Destination $dlg.FileName -Force
+            $txtStatus.Text = "Chave jv_auth.key copiada para: $($dlg.FileName)"
+        }
+    }
+})
 
 $btnSettings.Add_Click({ $overlaySettings.Visibility = "Visible" })
 $btnCloseSettings.Add_Click({ $overlaySettings.Visibility = "Collapsed" })
@@ -521,6 +548,7 @@ $modulosMapa = @(
     @{ NomeArquivo = "tab_desempenho.ps1";   GridName = "GridDesempenho" },
     @{ NomeArquivo = "tab_energia.ps1";      GridName = "GridEnergia" },
     @{ NomeArquivo = "tab_personalizar.ps1"; GridName = "GridPersonalizar" },
+    @{ NomeArquivo = "tab_jogos.ps1";        GridName = "GridJogos" },
     @{ NomeArquivo = "tab_apps.ps1";         GridName = "GridApps" },
     @{ NomeArquivo = "tab_bloat.ps1";        GridName = "GridBloat" },
     @{ NomeArquivo = "tab_updates.ps1";      GridName = "GridUpdates" },
@@ -530,8 +558,14 @@ $modulosMapa = @(
 )
 
 $global:CallbacksIdiomaModulos = @()
+$idxMod = 0
+$totMod = $modulosMapa.Count
 
 foreach ($mod in $modulosMapa) {
+    $idxMod++
+    $pctAtual = 15 + [math]::Round(($idxMod / $totMod) * 80)
+    Update-Splash "[$idxMod/$totMod] Carregando $($mod.NomeArquivo)..." $pctAtual
+
     $gridAlvo = $global:Window.FindName($mod.GridName)
     $urlModulo = "$repoBaseUrl/$($mod.NomeArquivo)?t=$(Get-Random)"
     try {
@@ -621,6 +655,50 @@ function Executar-LoteAcoes([bool]$modoUndo) {
 $global:Window.FindName("BtnOptimize").Add_Click({ Executar-LoteAcoes $false })
 $global:Window.FindName("BtnUndo").Add_Click({ Executar-LoteAcoes $true })
 
+# Salvar e Carregar Perfil (.json) + Exportar Script Autonomo (.ps1)
+Add-Type -AssemblyName System.Windows.Forms
+$global:Window.FindName("BtnSaveProf").Add_Click({
+    $todas = @($global:AcoesOtimizar) + @($global:AcoesDesempenho)
+    $marcadas = @($todas | Where-Object { $_.CheckBox.IsChecked } | ForEach-Object { $_.CheckBox.Name })
+    $dlg = New-Object System.Windows.Forms.SaveFileDialog
+    $dlg.Filter = "Perfil JV Optimizer (*.json)|*.json"
+    $dlg.FileName = "MeuPerfil_JVOptimizer.json"
+    if ($dlg.ShowDialog() -eq "OK") {
+        @{ Versao = $versaoAtual; Data = (Get-Date -Format "yyyy-MM-dd"); Marcadas = $marcadas } | ConvertTo-Json | Out-File $dlg.FileName -Encoding UTF8 -Force
+        $txtStatus.Text = "Perfil salvo ($($marcadas.Count) opcoes) em: $($dlg.FileName)"
+    }
+})
+
+$global:Window.FindName("BtnLoadProf").Add_Click({
+    $dlg = New-Object System.Windows.Forms.OpenFileDialog
+    $dlg.Filter = "Perfil JV Optimizer (*.json)|*.json"
+    if ($dlg.ShowDialog() -eq "OK") {
+        $dados = Get-Content $dlg.FileName -Raw -Encoding UTF8 | ConvertFrom-Json
+        $todas = @($global:AcoesOtimizar) + @($global:AcoesDesempenho)
+        foreach ($a in $todas) { $a.CheckBox.IsChecked = ($dados.Marcadas -contains $a.CheckBox.Name) }
+        $txtStatus.Text = "Perfil carregado com sucesso ($($dados.Marcadas.Count) opcoes marcadas)!"
+    }
+})
+
+$global:Window.FindName("BtnExportPs1").Add_Click({
+    $todas = @($global:AcoesOtimizar) + @($global:AcoesDesempenho)
+    $selecionadas = @($todas | Where-Object { $_.CheckBox.IsChecked })
+    if ($selecionadas.Count -eq 0) { $txtStatus.Text = "Marque pelo menos 1 ajuste antes de exportar o .PS1!"; return }
+    $dlg = New-Object System.Windows.Forms.SaveFileDialog
+    $dlg.Filter = "Script PowerShell (*.ps1)|*.ps1"
+    $dlg.FileName = "JVOptimizer_AutoSetup.ps1"
+    if ($dlg.ShowDialog() -eq "OK") {
+        $linhasPs1 = @("# Script Autonomo gerado pelo JV Optimizer [$versaoAtual] em $(Get-Date)", "Write-Host 'Aplicando $($selecionadas.Count) otimizacoes...' -ForegroundColor Cyan")
+        foreach ($s in $selecionadas) {
+            $linhasPs1 += "`n# --- $($s.Nome) ---"
+            $linhasPs1 += $s.ApplyScript.ToString()
+        }
+        $linhasPs1 += "`nWrite-Host 'Concluido! Reinicie o PC para aplicar tudo.' -ForegroundColor Green"
+        $linhasPs1 | Out-File $dlg.FileName -Encoding UTF8 -Force
+        $txtStatus.Text = "Script autonomo .PS1 gerado com $($selecionadas.Count) ajustes!"
+    }
+})
+
 function Atualizar-IdiomaGlobal([string]$lang) {
     $global:IdiomaAtual = $lang
     $t = $global:Traducoes[$lang]
@@ -634,6 +712,7 @@ function Atualizar-IdiomaGlobal([string]$lang) {
     $global:Window.FindName("TabDesempenho").Header   = $t.TabDesempenho
     $global:Window.FindName("TabEnergia").Header      = $t.TabEnergia
     $global:Window.FindName("TabPersonalizar").Header = $t.TabPersonalizar
+    $global:Window.FindName("TabJogos").Header        = $t.TabJogos
     $global:Window.FindName("TabApps").Header         = $t.TabApps
     $global:Window.FindName("TabBloat").Header        = $t.TabBloat
     $global:Window.FindName("TabUpdates").Header      = $t.TabUpdates
@@ -644,11 +723,11 @@ function Atualizar-IdiomaGlobal([string]$lang) {
     $global:Window.FindName("ChkDelKey").Content      = $t.ChkDelKey
     $global:Window.FindName("BtnSaveProf").Content    = $t.BtnSaveProf
     $global:Window.FindName("BtnLoadProf").Content    = $t.BtnLoadProf
+    $global:Window.FindName("BtnExportPs1").Content   = $t.BtnExportPs1
     $global:Window.FindName("BtnUndo").Content        = $t.BtnUndo
     $global:Window.FindName("BtnOptimize").Content    = $t.BtnOptimize
     $txtStatus.Text = if ($global:IsAdmin) { $t.StatusPronto } else { $t.StatusNoAdmin }
     $global:Window.FindName("TxtSettingsTitle").Text  = $t.SettingsTitle
-    $global:Window.FindName("TxtSettingsEmpty").Text  = $t.SettingsEmpty
     $btnCloseSettings.Content = $t.BtnBack
 
     foreach ($mod in $modulosMapa) {
@@ -667,8 +746,12 @@ function Atualizar-IdiomaGlobal([string]$lang) {
 $btnPT.Add_Click({ Atualizar-IdiomaGlobal "PT" })
 $btnEN.Add_Click({ Atualizar-IdiomaGlobal "EN" })
 
+Update-Splash "Finalizando interface..." 100
+Atualizar-IdiomaGlobal "PT"
+
 $global:Window.Add_Loaded({
-    $anim = New-Object System.Windows.Media.Animation.DoubleAnimation(0, 1, [TimeSpan]::FromMilliseconds(180))
+    if ($splashWin -and $splashWin.IsVisible) { $splashWin.Close() }
+    $anim = New-Object System.Windows.Media.Animation.DoubleAnimation(0, 1, [TimeSpan]::FromMilliseconds(160))
     $global:Window.BeginAnimation([System.Windows.Window]::OpacityProperty, $anim)
 })
 
@@ -679,5 +762,4 @@ $global:Window.Add_Closed({
     }
 })
 
-Atualizar-IdiomaGlobal "PT"
 [void]$global:Window.ShowDialog()
