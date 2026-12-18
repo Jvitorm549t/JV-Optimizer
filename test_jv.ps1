@@ -50,6 +50,7 @@ $rawRun = Invoke-RestMethod -Uri "$repoUrl/run.ps1?t=$(Get-Random)" -ErrorAction
 $rawRunSemModal = $rawRun -replace '\[void\]\$global:Window\.ShowDialog\(\)', '# [MOCKED ShowDialog]'
 $rawRunSemModal = $rawRunSemModal -replace 'Start-Sleep -Milliseconds \$passo\.Delay', 'Start-Sleep -Milliseconds 10'
 $rawRunSemModal = $rawRunSemModal -replace 'Clear-Host', '# [MOCKED Clear-Host]'
+$rawRunSemModal = $rawRunSemModal -replace '\[System\.Windows\.MessageBox\]::Show\(\$msgReiniciar[^\)]+\)', '"No"'
 
 Invoke-Expression $rawRunSemModal
 $swBoot.Stop()
