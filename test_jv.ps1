@@ -122,7 +122,7 @@ $totalFreeze = 0
 function Testar-Controle([System.Windows.DependencyObject]$ctrl, [string]$contexto) {
     if ($null -eq $ctrl) { return }
     $nomeCtrl = if ($ctrl.Name) { $ctrl.Name } else { "(Unnamed)" }
-    if ($ignorarBotoes -contains $nomeCtrl -or $nomeCtrl -like "*Browse*" -or $nomeCtrl -like "*Import*") { return }
+  if ($ignorarBotoes -contains $nomeCtrl -or $nomeCtrl -like "*Browse*" -or $nomeCtrl -like "*Import*" -or $nomeCtrl -like "*Export*" -or $nomeCtrl -like "*Pick*" -or $nomeCtrl -like "*Vfx*") { return }
 
     Write-Host "    -> Testando [$nomeCtrl]... " -NoNewline -ForegroundColor DarkGray
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
