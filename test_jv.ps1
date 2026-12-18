@@ -220,3 +220,4 @@ $relatorioLinhas | Out-File -FilePath $caminhoLog -Encoding UTF8 -Force
 Write-Host ""
 Write-Host "[FIM] AUDITORIA CONCLUIDA COM SUCESSO!" -ForegroundColor Green
 Write-Host "Relatorio tecnico salvo em: $caminhoLog" -ForegroundColor Cyan
+[Environment]::Exit(0)
