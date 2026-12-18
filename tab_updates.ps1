@@ -44,11 +44,10 @@ $updReader = New-Object System.Xml.XmlNodeReader $updXaml
 $updRoot = [Windows.Markup.XamlReader]::Load($updReader)
 $gridAlvo.Children.Add($updRoot) | Out-Null
 
-$txtUpdStatus   = $updRoot.FindName("TxtUpdStatusAtual")
 $chkNoDrivers   = $updRoot.FindName("ChkUpdNoDrivers")
 $chkNoReboot    = $updRoot.FindName("ChkUpdNoAutoReboot")
-$chkDeferFeat   = $updRoot.FindName("ChkDeferFeature")
-$chkDeferQual   = $updRoot.FindName("ChkDeferQuality")
+$chkDeferFeat   = $updRoot.FindName("ChkUpdDeferFeature")
+$chkDeferQual   = $updRoot.FindName("ChkUpdDeferQuality")
 
 function Set-RegUpd([string]$path, [string]$name, $value, [string]$type = "DWord") {
     if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
