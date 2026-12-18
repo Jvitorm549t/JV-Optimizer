@@ -153,18 +153,16 @@ function Carregar-DadosAbaInfo([bool]$forcarRefresh = $false) {
     $dispVer = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -ErrorAction SilentlyContinue).DisplayVersion
     $modoBios = if ($env:firmware_type -eq "UEFI") { "UEFI" } else { "Legacy (MBR)" }
 
-    Add-LinhaInfo $painelSistema (if ($pt){"Tipo de Maquina"}else{"Machine Type"}) $tipoMaq "#4ADE80"
+           Add-LinhaInfo $painelSistema (if ($pt){"Tipo de Maquina"}else{"Machine Type"}) $tipoMaq "#4ADE80"
     Add-LinhaInfo $painelSistema (if ($pt){"Sistema Operacional"}else{"Operating System"}) "$($hw.OsCaption) ($dispVer / Build $([System.Environment]::OSVersion.Version.Build)) [$arq]"
     Add-LinhaInfo $painelSistema "BIOS / Firmware" "$($hw.BiosStr) [$modoBios]"
+
+       $batStr = if (-not $hw.TemBat) { if ($pt) { "Nao aplicavel (PC de Mesa)" } else { "N/A (Desktop PC)" } } elseif ($null -ne $hw.BatSaude) { "$($hw.BatSaude)% ($($hw.BatCarga)%)" } else { "$($hw.BatCarga)%" }
 
     Add-CheckSinal "Secure Boot (UEFI)" $hw.SecureBoot
     Add-CheckSinal "TPM 2.0" $hw.TpmOk
     Add-CheckSinal (if ($pt){"Virtualizacao (VT-x / AMD-V)"}else{"Virtualization (VT-x / AMD-V)"}) $hw.VirtOk
     Add-CheckSinal (if ($pt){"Modo Administrador Ativo"}else{"Administrator Privileges"}) $global:IsAdmin
-
-    $batStr = if (-not $hw.TemBat) { if ($pt) { "Nao aplicavel (PC de Mesa)" } else { "N/A (Desktop PC)" } }
-              elseif ($null -ne $hw.BatSaude) { "$($hw.BatSaude)% ($($hw.BatCarga)%)" }
-              else { "$($hw.BatCarga)%" }
 
     Add-LinhaInfo $painelHardware (if ($pt){"Processador (CPU)"}else{"Processor (CPU)"}) $hw.CpuNome "#74C0FC"
     Add-LinhaInfo $painelHardware (if ($pt){"Placa de Video (GPU)"}else{"Graphics (GPU)"}) $hw.GpuNome "#74C0FC"
