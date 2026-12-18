@@ -48,6 +48,7 @@ $chkNoDrivers   = $updRoot.FindName("ChkUpdNoDrivers")
 $chkNoReboot    = $updRoot.FindName("ChkUpdNoAutoReboot")
 $chkDeferFeat   = $updRoot.FindName("ChkUpdDeferFeature")
 $chkDeferQual   = $updRoot.FindName("ChkUpdDeferQuality")
+$txtUpdStatus   = $updRoot.FindName("TxtUpdStatus")
 
 function Set-RegUpd([string]$path, [string]$name, $value, [string]$type = "DWord") {
     if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
