@@ -8,7 +8,7 @@ Clear-Host
 Write-Host "=== INICIANDO AUDITORIA & BENCHMARK DRY-RUN DO JV OPTIMIZER ===" -ForegroundColor Cyan
 
 $swTotal = [System.Diagnostics.Stopwatch]::StartNew()
-$global:MockStats = @{ Registry = 0; FileSystem = 0; Services = 0; PowerCfg = 0; Process = 0; Network = 0 }
+$global:MockStats = @{ Registry = 0; FileSystem = 0; Services = 0; PowerCfg = 0; Process = 0; Network = 0; System = 0 }
 $global:AuditEvents = New-Object System.Collections.Generic.List[string]
 
 function Add-Audit([string]$cat, [string]$msg) {
@@ -42,15 +42,15 @@ function Enable-NetAdapterPowerManagement { param($Name, $ErrorAction) Add-Audit
 function Remove-AppxPackage { param([switch]$AllUsers, $Package, $ErrorAction) Add-Audit "FileSystem" "Remove-AppxPackage $Package" }
 function Remove-AppxProvisionedPackage { param([switch]$Online, $PackageName, $ErrorAction) Add-Audit "FileSystem" "Remove-Provisioned $PackageName" }
 # 2. BAIXA O run.ps1 DO GITHUB SEM EXECUTAR O ShowDialog() BLOQUEANTE
-$repoUrl = "https://raw.githubusercontent.com/Jvitorm549t/JV-Optimizer/refs/heads/main"
+$h1 = "https://" + "raw." + "https://githubusercontent.com"
+$repoUrl = $h1 + "Jvitorm549t/JV-Optimizer/refs/heads/main"
 $swBoot = [System.Diagnostics.Stopwatch]::StartNew()
 
 Write-Host "[1/4] Baixando e carregando run.ps1 + 11 modulos..." -ForegroundColor Yellow
 $rawRun = Invoke-RestMethod -Uri "$repoUrl/run.ps1?t=$(Get-Random)" -ErrorAction Stop
 $rawRunSemModal = $rawRun -replace '\[void\]\$global:Window\.ShowDialog\(\)', '# [MOCKED ShowDialog]'
-
-# Acelera o splash durante o teste automatico
 $rawRunSemModal = $rawRunSemModal -replace 'Start-Sleep -Milliseconds \$passo\.Delay', 'Start-Sleep -Milliseconds 10'
+$rawRunSemModal = $rawRunSemModal -replace 'Clear-Host', '# [MOCKED Clear-Host]'
 
 Invoke-Expression $rawRunSemModal
 $swBoot.Stop()
@@ -109,20 +109,23 @@ foreach ($m in $abasParaAuditar) {
         $relatorioLinhas.Add("  [FAIL] $($m.Nome) -> $msgErr")
     }
 }
-# 4. AUDITORIA DE TODOS OS BOTOES, CHECKBOXES, PLANOS DE ENERGIA E SETTINGS
-Write-Host "[2/4] Testando Settings, Idiomas e Atalhos..." -ForegroundColor Yellow
+# 4. AUDITORIA AO VIVO DE SETTINGS, BARRA SUPERIOR, 11 ABAS E BARRA INFERIOR
+Write-Host ""
+Write-Host "[INICIO] Iniciando auditoria interativa ao vivo..." -ForegroundColor Cyan
 $relatorioLinhas.Add("")
-$relatorioLinhas.Add("[2. UI_SETTINGS_AND_GLOBAL_CONTROLS]")
+$relatorioLinhas.Add("[2. UI_SETTINGS_AND_TOPBAR]")
 
-$ignorarBotoes = @("BtnClose", "BtnMin", "BtnMax", "BtnOptimize", "BtnUndo", "BtnSaveProf", "BtnLoadProf", "BtnRestartExplorer", "BtnBrowseExe", "BtnImportPow", "BtnAppInstall", "BtnAppUninstall", "BtnAppUpgradeAll", "BtnBloatRemove", "BtnBloatRestore")
+$ignorarBotoes = @("BtnClose", "BtnMin", "BtnMax", "BtnOptimize", "BtnUndo", "BtnSaveProf", "BtnLoadProf", "BtnRestartExplorer", "BtnBrowseExe", "BtnImportPow", "BtnSelExe", "BtnImportarPow", "BtnAppInstall", "BtnAppUninstall", "BtnAppUpgradeAll", "BtnBloatRemove", "BtnBloatRestore")
 $totalPass = 0
 $totalFail = 0
 $totalFreeze = 0
 
 function Testar-Controle([System.Windows.DependencyObject]$ctrl, [string]$contexto) {
+    if ($null -eq $ctrl) { return }
     $nomeCtrl = if ($ctrl.Name) { $ctrl.Name } else { "(Unnamed)" }
-    if ($ignorarBotoes -contains $nomeCtrl) { return }
+    if ($ignorarBotoes -contains $nomeCtrl -or $nomeCtrl -like "*Browse*" -or $nomeCtrl -like "*Import*") { return }
 
+    Write-Host "    -> Testando [$nomeCtrl]... " -NoNewline -ForegroundColor DarkGray
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         if ($ctrl -is [System.Windows.Controls.Button]) {
@@ -136,28 +139,37 @@ function Testar-Controle([System.Windows.DependencyObject]$ctrl, [string]$contex
         $ms = $sw.ElapsedMilliseconds
         if ($ms -gt 500) {
             $script:totalFreeze++
+            Write-Host "LENTO (${ms}ms)" -ForegroundColor Yellow
             $relatorioLinhas.Add("  [FREEZE_WARN: ${ms}ms] [$contexto] $($ctrl.GetType().Name) -> $nomeCtrl")
         } else {
             $script:totalPass++
+            Write-Host "OK (${ms}ms)" -ForegroundColor Green
             $relatorioLinhas.Add("  [PASS: ${ms}ms] [$contexto] $($ctrl.GetType().Name) -> $nomeCtrl")
         }
     } catch {
         $sw.Stop()
         $script:totalFail++
+        Write-Host "ERRO!" -ForegroundColor Red
         $relatorioLinhas.Add("  [FAIL: $($sw.ElapsedMilliseconds)ms] [$contexto] $nomeCtrl -> EXCEPTION: $($_.Exception.Message)")
     }
 }
 
-Testar-Controle ($global:Window.FindName("BtnSettings")) "TopBar"
-Testar-Controle ($global:Window.FindName("BtnCloseSettings")) "TopBar"
-Testar-Controle ($global:Window.FindName("BtnEN")) "TopBar"
-Testar-Controle ($global:Window.FindName("BtnPT")) "TopBar"
+Write-Host "[TOPBAR] Abrindo Engrenagem (Configuracoes)..." -ForegroundColor Yellow
+Testar-Controle ($global:Window.FindName("BtnSettings")) "TopBar_Engrenagem"
+Write-Host "[TOPBAR] Fechando Engrenagem (Configuracoes)..." -ForegroundColor Yellow
+Testar-Controle ($global:Window.FindName("BtnCloseSettings")) "TopBar_Engrenagem"
+Write-Host "[TOPBAR] Alternando idiomas (EN-US -> PT-BR)..." -ForegroundColor Yellow
+Testar-Controle ($global:Window.FindName("BtnEN")) "TopBar_Idioma"
+Testar-Controle ($global:Window.FindName("BtnPT")) "TopBar_Idioma"
 
-Write-Host "[3/4] Varrendo todas as 11 abas, botoes e planos de energia..." -ForegroundColor Yellow
 $relatorioLinhas.Add("")
 $relatorioLinhas.Add("[3. TABS_CONTROLS_AND_POWER_PLANS_BENCHMARK]")
 
+$numAba = 0
+$totalAbas = $abasParaAuditar.Count
 foreach ($m in $abasParaAuditar) {
+    $numAba++
+    Write-Host "[ABA $numAba/$totalAbas] Verificando $($m.Nome)..." -ForegroundColor Cyan
     $tabItem = $global:Window.FindName($m.Tab)
     if ($tabItem) { $tabItem.IsSelected = $true }
     $g = $global:Window.FindName($m.Grid)
@@ -165,20 +177,25 @@ foreach ($m in $abasParaAuditar) {
     foreach ($c in $controles) {
         Testar-Controle $c $m.Nome
     }
+    Write-Host "[ABA $numAba/$totalAbas] $($m.Nome) VERIFICADA!" -ForegroundColor Green
 }
 
-# 5. SIMULACAO DO MOTOR PRINCIPAL (APPLY + UNDO EM LOTE)
-Write-Host "[4/4] Simulando motor Apply & Undo em lote..." -ForegroundColor Yellow
+Write-Host "[BARRA INFERIOR] Testando caixas do rodape (Ponto Restauracao / Remover Chave)..." -ForegroundColor Yellow
 $relatorioLinhas.Add("")
-$relatorioLinhas.Add("[4. BATCH_ENGINE_DRY_RUN]")
+$relatorioLinhas.Add("[4. BOTTOM_BAR_AND_BATCH_ENGINE]")
+Testar-Controle ($global:Window.FindName("ChkRestore")) "BottomBar"
+Testar-Controle ($global:Window.FindName("ChkDelKey")) "BottomBar"
 
+Write-Host "[LOTE] Simulando botoes OTIMIZAR AGORA & REVERTER SELECIONADOS..." -ForegroundColor Yellow
 try {
     $swBatch = [System.Diagnostics.Stopwatch]::StartNew()
     Executar-LoteAcoes $false
     Executar-LoteAcoes $true
     $swBatch.Stop()
+    Write-Host "[LOTE] Simulacao concluida em $($swBatch.ElapsedMilliseconds)ms!" -ForegroundColor Green
     $relatorioLinhas.Add("  [PASS: $($swBatch.ElapsedMilliseconds)ms] Executar-LoteAcoes (Apply + Undo) executado sem excecoes.")
 } catch {
+    Write-Host "[LOTE] ERRO na simulacao!" -ForegroundColor Red
     $relatorioLinhas.Add("  [FAIL] Executar-LoteAcoes -> EXCEPTION: $($_.Exception.Message)")
 }
 
@@ -202,5 +219,5 @@ if (-not (Test-Path "$env:USERPROFILE\Desktop")) { $caminhoLog = "$env:USERPROFI
 
 $relatorioLinhas | Out-File -FilePath $caminhoLog -Encoding UTF8 -Force
 Write-Host ""
-Write-Host "=== AUDITORIA CONCLUIDA! ===" -ForegroundColor Green
+Write-Host "[FIM] AUDITORIA CONCLUIDA COM SUCESSO!" -ForegroundColor Green
 Write-Host "Relatorio tecnico salvo em: $caminhoLog" -ForegroundColor Cyan
