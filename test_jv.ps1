@@ -114,7 +114,7 @@ Write-Host "[INICIO] Iniciando auditoria interativa ao vivo..." -ForegroundColor
 $relatorioLinhas.Add("")
 $relatorioLinhas.Add("[2. UI_SETTINGS_AND_TOPBAR]")
 
-$ignorarBotoes = @("BtnClose", "BtnMin", "BtnMax", "BtnOptimize", "BtnUndo", "BtnSaveProf", "BtnLoadProf", "BtnRestartExplorer", "BtnBrowseExe", "BtnImportPow", "BtnSelExe", "BtnImportarPow", "BtnAppInstall", "BtnAppUninstall", "BtnAppUpgradeAll", "BtnBloatRemove", "BtnBloatRestore")
+$ignorarBotoes = @("BtnClose", "BtnMin", "BtnMax", "BtnOptimize", "BtnUndo", "BtnPickExe", "BtnSaveProf", "BtnLoadProf", "BtnRestartExplorer", "BtnBrowseExe", "BtnImportPow", "BtnSelExe", "BtnImportarPow", "BtnAppInstall", "BtnAppUninstall", "BtnAppUpgradeAll", "BtnBloatRemove", "BtnBloatRestore")
 $totalPass = 0
 $totalFail = 0
 $totalFreeze = 0
